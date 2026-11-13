@@ -60,6 +60,16 @@ class GameController:
     def apply_input(self, car, player_input) -> None:
         if player_input['accelerate']:
             car.accelerate()
+        elif  player_input['decelerate']:
+            car.decelerate()
+        car.angle_volant = 0
+        if player_input['turn_right']:
+            car.turn_right()
+        if player_input['turn_left']:
+            car.turn_left()
+        else:
+            car.rien()
+    
 
     def render(self) -> None:
         self.view.draw(self.model)
