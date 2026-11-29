@@ -11,7 +11,7 @@ class Car:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
-        self.angle: float = 0.0
+        self.angle: float = 90.0
         self.angle_volant: float = 0.0
         self.sprite = self.build_sprite()
         self.vit_rot =0.
@@ -41,7 +41,7 @@ class Car:
         if self.speed < MAX_REVERSE:
             self.speed = MAX_REVERSE
 
-    def update_position(self, seuil_derapage=15.0, adhérence = 0.98, friction_derapage=0.05,) -> None:
+    def update_position(self, seuil_derapage=15., adhérence = 0.98, friction_derapage=0.05,) -> None:
         """
         Cette fonction sert à update la position de notre véhicule, elle va notamment gérer les notions d'adhérence de notre circuit.
     

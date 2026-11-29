@@ -14,12 +14,22 @@ class GameView:
         self.font = pygame.font.SysFont("Arial", 24)
 
     def draw(self, model: GameModel) -> None:
+
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
+
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+
+        elif model.state == GameState.SELECT_CIRCUIT:
+            self.draw_select_circuit(model)
+
+        elif model.state == GameState.PAUSE:
+            self.draw_pause(model)
+
         pygame.display.flip()
+
 
     def _draw_menu(self, model: GameModel) -> None:
         cx = WINDOW_WIDTH // 2
@@ -40,6 +50,72 @@ class GameView:
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
+
+
+#Cette méthode a été mis en place pour afficher le menu de selection du circuit, c'est drastiquement la même que pour le menu à quelques détails  prêt
+    def draw_select_circuit(self, model: GameModel)-> None:
+        """
+        Dessine au joueur le menu de sélection des circuits
+
+        Args: 
+        model : Instance du modèle représentant l'état actuel du jeu.
+        """
+
+        cx = WINDOW_WIDTH // 2
+
+        title_surf = self.font.render(
+            "Menu sélection du circuit", True, COLOR_ACCENT)
+        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
+
+        options = [("Circuit 1 (Press 1)", GameState.RACING),
+                   ("Circuit Asphalte (Press 2)", GameState.RACING),
+                   ("Back (Enter)", GameState.MENU)]
+        
+        for i, (label, _) in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                             rect, 2, border_radius=8)
+            text_surf = self.font.render(
+                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
+            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+
+    def draw_pause(self, model: GameModel) -> None: 
+
+        """
+        Affiche l'écran du menu pause sur la fenêtre de jeu.
+
+        Args:
+        model: Instance du modèle représentant l'état actuel du jeu.
+        
+        """
+        cx = WINDOW_WIDTH // 2
+
+        title_surf = self.font.render(
+            "Pause", True, COLOR_ACCENT
+        )
+        self.screen.blit(title_surf, title_surf.get_rect(center = (cx, 160)))
+
+        options = [("Reprendre (Enter)", GameState.RACING),
+                   ("Recommencer (Touche R)", GameState.RACING),
+                   ("Select Circuit (Touche C)", GameState.SELECT_CIRCUIT), 
+                   ("Quitter (Echap)", None)
+                    ]
+
+        for i, (label, _) in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                            rect, 2, border_radius=8)
+            text_surf = self.font.render(
+            label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
+            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+
+
     def _draw_racing(self, model: GameModel) -> None:
 
         for row_idx, row in enumerate(model.circuit.grid):
@@ -50,5 +126,7 @@ class GameView:
 
         if model.circuit is None:
             return
-        surf, rect = model.car.get_rotated_sprite()
-        self.screen.blit(surf, rect)
+        
+        for voiture in model.vehicules:
+            surf, rect = voiture.get_rotated_sprite()
+            self.screen.blit(surf, rect)

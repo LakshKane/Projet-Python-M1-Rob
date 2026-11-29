@@ -7,16 +7,18 @@ GRID_COLS = 16
 GRID_ROWS = 12
 
 CAR_ACCELERATION = 5.0
-CAR_WIDTH = 30
-CAR_HEIGHT = 50
+CAR_WIDTH = 15
+CAR_HEIGHT = 35
 ANGLE_BRAQUAGE = 20
-MAX_SPEED= 6.5
-MAX_REVERSE = -4
+MAX_SPEED= 5
+MAX_REVERSE = -3
 
 
 class GameState:
     MENU = "menu"
     RACING = "racing"
+    PAUSE = "pause"
+    SELECT_CIRCUIT  = "sélection du circuit"
 
 
 # --- Couleurs UI ---

@@ -24,3 +24,56 @@ class Circuit:
 
     def pixel_height(self) -> int:
         return self.rows * TILE_SIZE
+
+#On va venir créer un premier circuit soit une grille 2D qui va ensuite être lu dans notre fonction game_controller puis envoyer au draw_circuit
+
+#Pour faire un circuit on va utiliser les constantes GRID_COLS et GRID_ROWS qui sont respectivement le nombre de colonnes et le nombre de ligne d'un circuit
+
+
+#LEGENDE A LIRE ATTENTIVEMENT POUR FAIRE UN NOUVEAU CIRCUIT 
+"""
+0 : Herbe (L'extérieur du circuit)
+
+1 : Barrière (Les murs pour les collisions)
+
+2 : Asphalte (Friction normale)
+
+3 : Terre (Friction réduite, glisse légère)
+
+4 : Glace (Friction quasi nulle, glisse extrême)
+
+5: Départ du joueur 1
+
+6: Départ du joueur 2 
+
+7: Case item (que l'on va rajouter après) 
+"""
+grille_circuit1 = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 2, 2, 2, 2, 2, 6, 2, 2, 2, 2, 2, 2, 1, 0],
+    [0, 1, 2, 2, 2, 2, 2, 5, 2, 2, 2, 2, 2, 2, 1, 0],
+    [0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 0],
+    [0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 4, 4, 1, 0],
+    [0, 1, 7, 7, 1, 0, 0, 0, 0, 0, 0, 1, 3, 3, 1, 0],
+    [0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 1, 0],
+    [0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0],
+    [0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+]
+
+grille_cicuit_asphalte = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+    [0, 1, 2, 2, 2, 6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0],
+    [3, 1, 2, 2, 2, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3],
+    [1, 2, 2, 3, 3, 1, 1, 1, 1, 1, 1, 3, 3, 4, 4, 3],
+    [1, 2, 2, 4, 3, 3, 1, 1, 1, 1, 1, 3, 3, 4, 4, 0],
+    [1, 2, 2, 3, 4, 4, 3, 3, 1, 1, 1, 1, 3, 4, 4, 0],
+    [1, 2, 2, 4 ,4, 3, 0, 1, 1, 1, 0, 3, 4, 4, 3, 0],
+    [1, 2, 2, 3, 0, 1, 1, 1, 1, 1, 0, 3, 3, 4, 1, 0],
+    [1, 4, 2, 1, 1, 1 ,1 ,1, 1, 1, 1, 0, 3, 4, 4 ,1],
+    [0, 3, 4, 4, 4, 4, 4 ,4, 4, 4, 4, 4, 4, 4, 4, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ,0, 0, 0]
+]
