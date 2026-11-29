@@ -35,14 +35,10 @@ class Car:
             self.speed = MAX_SPEED
 
     def decelerate(self) -> None:
-        if self.speed > 0:
-            self.speed -= CAR_ACCELERATION * 1.5
-        else:
-            multiplicateur = 1.0 - (abs(self.speed) / abs(MAX_REVERSE))
-            self.speed -= CAR_ACCELERATION * multiplicateur
-
+        self.speed -= 1.0 # en reverse la voiture est plus lente
         if self.speed < MAX_REVERSE:
             self.speed = MAX_REVERSE
+
 
     def update_position(self, seuil_derapage=15., adhérence = 0.98, friction_derapage=0.05,) -> None:
         """
