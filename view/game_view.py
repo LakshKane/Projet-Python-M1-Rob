@@ -28,6 +28,9 @@ class GameView:
         elif model.state == GameState.PAUSE:
             self.draw_pause(model)
 
+        elif model.state == GameState.SELECT_PLAYER:
+            self.draw_select_player(model)
+
         pygame.display.flip()
 
 
@@ -69,7 +72,36 @@ class GameView:
 
         options = [("Circuit 1 (Press 1)", GameState.RACING),
                    ("Circuit Asphalte (Press 2)", GameState.RACING),
-                   ("Back (Enter)", GameState.MENU)]
+                   ("Back (Echap)", GameState.SELECT_PLAYER)]
+        
+        for i, (label, _) in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                             rect, 2, border_radius=8)
+            text_surf = self.font.render(
+                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
+            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+
+    def draw_select_player(self, model: GameModel)-> None:
+        """
+        Dessine au joueur le menu de sélection du nombre de joueur 
+
+        Args: 
+        model : Instance du modèle représentant l'état actuel du jeu.
+        """
+
+        cx = WINDOW_WIDTH // 2
+
+        title_surf = self.font.render(
+            "Menu sélection du circuit", True, COLOR_ACCENT)
+        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
+
+        options = [("Mode Solo (Press 1)", GameState.SELECT_CIRCUIT),
+                   ("Mode 2 joueurs (Press 2)", GameState.SELECT_CIRCUIT),
+                   ("Back (Echap)", GameState.MENU)]
         
         for i, (label, _) in enumerate(options):
             y = 320 + i * 80

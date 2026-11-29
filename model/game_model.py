@@ -82,6 +82,43 @@ class GameModel:
         if self.state != GameState.RACING or self.circuit is None:
             return
 
+
+        #Ici on fait la gestion de la collision entre les voitures 
+        if len(self.vehicules) > 1:
+            joueur1 = self.vehicules[0]
+            joueur2 = self.vehicules[1]
+
+            #On récupère directement l'image et le rectangle de notre fonction existante
+            surf1, rect1 = joueur1.get_rotated_sprite()
+            surf2, rect2 = joueur2.get_rotated_sprite()
+
+            #On vérifie d'abord si les rectangles se touchent
+            if rect1.colliderect(rect2):
+
+                #Rajouter par l'ia, Peaufiner par l'homme 
+                # 3. On crée les masques "à la volée" à partir des images
+                mask1 = pygame.mask.from_surface(surf1)
+                mask2 = pygame.mask.from_surface(surf2)
+
+                # 4. Calcul du décalage et vérification au pixel près
+                offset_x = rect2.x - rect1.x
+                offset_y = rect2.y - rect1.y
+                
+                if mask1.overlap(mask2, (offset_x, offset_y)):
+                    
+                    #Collision entre les voitures c'est exactement la même qu'avec un mur 
+                    joueur1.speed = -joueur1.speed * 0.8
+                    joueur2.speed = -joueur2.speed * 0.8
+                    
+                    # En cas d'encastrement je dois absolument replacer les voitures 
+                    if joueur1.x < joueur2.x:
+                        joueur1.x -= 5
+                        joueur2.x += 5
+                    else:
+                        joueur1.x += 5
+                        joueur2.x -= 5
+
+
         # Mise à jour de chaque véhicule et gestion du terrain
         for idx, voiture in enumerate(self.vehicules):
             tuile_actuelle = self.circuit.get_tile_at_pixel(voiture.x, voiture.y)

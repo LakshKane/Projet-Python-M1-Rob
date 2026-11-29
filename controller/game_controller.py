@@ -22,6 +22,7 @@ class GameController:
         self.running = True
 
         self.grille_actuelle = None
+
         
 
     def run(self) -> None:
@@ -60,6 +61,32 @@ class GameController:
         if state == GameState.SELECT_CIRCUIT:
             self.handle_select_circuit(key)
 
+        if state == GameState.SELECT_PLAYER:
+            self.handle_select_player(key)
+
+    def handle_select_player(self, key: int)->None :
+        """
+    Gère les entrées clavier du joueur lorsque le jeu est en pause.
+
+    Interprète la touche pressée pour modifier le nombre de joueur (1 ou 2):
+        -Touche 1 : le joueur met le jeu en solo 
+        -Touche 2 : Mode de jeu 2 joueurs 
+        -Echap : on retourne sur le menu 
+    Toute autre touche est ignorée.
+
+    Attributs:
+        key: Code numérique de la touche pressée.
+        """
+        if key == pygame.K_1:
+            self.model.nb_player = 1
+            self.model.state = GameState.SELECT_CIRCUIT
+
+        elif key == pygame.K_2:
+            self.model.nb_player = 2 
+            self.model.state = GameState.SELECT_CIRCUIT
+
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
 
 
     def handle_pause(self, key:int) -> None:
@@ -119,11 +146,14 @@ class GameController:
 
             self.model.load_circuit(grille_cicuit_asphalte)
             self.model.state = GameState.RACING
+
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.SELECT_PLAYER
             
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
-            self.model.state = GameState.SELECT_CIRCUIT
+            self.model.state = GameState.SELECT_PLAYER
         elif key == pygame.K_ESCAPE:
             self.quit()
 
@@ -134,9 +164,14 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
+        p1_input = self.input_handler.get_inputs_p1()
         car = self.model.vehicules[0]
         self.apply_input(car, p1_input)
+
+        if self.model.nb_player == 2: 
+            car2 = self.model.vehicules[1]
+            self.apply_input(car2, self.input_handler.get_inputs_p2())
+
         self.model.update()
 
 

@@ -19,6 +19,7 @@ class GameState:
     RACING = "racing"
     PAUSE = "pause"
     SELECT_CIRCUIT  = "sélection du circuit"
+    SELECT_PLAYER = "Sélection des joueurs" 
 
 
 # --- Couleurs UI ---
