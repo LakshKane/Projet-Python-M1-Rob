@@ -4,6 +4,7 @@ from model.circuit import Circuit
 from model.road_tile import RoadTile
 import pygame 
 
+
 class GameModel:
     """Gère l'état du jeu, le circuit chargé et les véhicules en course."""
 

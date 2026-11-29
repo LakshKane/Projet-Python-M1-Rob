@@ -14,6 +14,7 @@ MAX_SPEED= 5
 MAX_REVERSE = -3
 
 
+
 class GameState:
     MENU = "menu"
     RACING = "racing"

@@ -11,6 +11,7 @@ from model.circuit import (
     Circuit, grille_circuit1,grille_cicuit_asphalte
 )
 
+
 class GameController:
 
     def __init__(self):

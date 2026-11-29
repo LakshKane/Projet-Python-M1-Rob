@@ -7,6 +7,7 @@ from constants import (
 from model.game_model import GameModel
 
 
+
 class GameView:
 
     def __init__(self, screen: pygame.Surface):

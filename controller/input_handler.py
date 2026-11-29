@@ -14,6 +14,7 @@ MAPPING_P2 = {
     pygame.K_d : "turn_right"
 }
 
+ 
 class InputHandler:
 
     def __init__(self):

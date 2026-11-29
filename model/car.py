@@ -5,6 +5,7 @@ from constants import (
 )
 
 
+
 class Car:
 
     def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0)):
@@ -20,7 +21,7 @@ class Car:
         #Gestion Drift
         self.vitesse_dir: float = 0.0
         self.is_drifting: bool = False
-        
+
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
