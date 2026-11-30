@@ -14,11 +14,23 @@ Si on doit donner en toute honnêteté le pourcentage humain machine celui-ci se
 
 
 
-Bibliographie : 
+Bibliographie :
+
   vidéos/chaines youtube : 
+
     -https://youtu.be/L3ktUWfAMPg?si=6JhztgERYn5SFS6I
+    
     -Tech with Tim
+    
     -daFluffyPotato
+    
     -Grave (les 10 vidéos pour faire son premier jeu sur Pygame) 
+ 
   IA utilisée:
+  
     -Google Gemini Uniquement
+
+  Machine Virtuel utilisée:
+
+    -Visual Studio Code 
+    
