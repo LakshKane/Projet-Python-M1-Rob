@@ -4,6 +4,14 @@ from constants import TILE_SIZE
 
 class RoadTile:
 
+# 8 = Droite, 9 = Haut, 10 = Gauche, 11 = Bas
+    BOOST_ANGLES: dict[int, int] = {
+        8: 0,
+        9: 90,
+        10: 180,
+        11: -90,
+    }
+
     def __init__(self, col: int, row: int, terrain_type:int = 2):
         self.col = col
         self.row = row
@@ -19,8 +27,13 @@ class RoadTile:
         self.handle_terrain_type()
 
     def handle_terrain_type(self)->None :
-
+        """
+        Ici on va venir faire la configuration physique de chacune des tuiles de notre circuit
+        """
         self.est_un_mur = False
+        self.est_un_boost = self.terrain_type in self.BOOST_ANGLES
+        self.est_un_checkpoint = self.est_un_boost  # Chaque boost est un checkpoint comme ça c'est plus simple 
+        self.ligne_arrive = False 
         
         if self.terrain_type == 0:
             self.adhérence = 0.9
@@ -33,10 +46,13 @@ class RoadTile:
             self.seuil_derapage = -1.
             self.friction_derapage = 0.2
         
-        elif self.terrain_type in {2, 5, 6, 7}:
+        elif self.terrain_type in {2, 5, 6, 7} or self.est_un_boost:
             self.adhérence = 0.98
             self.seuil_derapage = 15.
             self.friction_derapage = 0.05
+
+            if self.terrain_type in {5, 6}:#utile pour la création de la win
+                self.ligne_arrive = True 
 
         elif self.terrain_type == 3:
             self.seuil_derapage = 8.
@@ -48,7 +64,37 @@ class RoadTile:
             self.adhérence = 0.995
             self.friction_derapage = 0.012
 
+    def _draw_boost_arrows(self, surface: pygame.Surface, angle: int) -> None:
+        """Dessine deux chevrons jaunes orientés selon l'angle donné sur la tuile."""
+        w, h = surface.get_size()
+        arrow_surf = pygame.Surface((w, h), pygame.SRCALPHA)
 
+        jaune_boost = (255, 215, 0)
+        contour_orange = (255, 140, 0)
+
+        chevron_1 = [
+            (w * 0.15, h * 0.20),
+            (w * 0.30, h * 0.20),
+            (w * 0.45, h * 0.50),
+            (w * 0.30, h * 0.80),
+            (w * 0.15, h * 0.80),
+            (w * 0.30, h * 0.50),
+        ]
+        chevron_2 = [
+            (w * 0.53, h * 0.20),
+            (w * 0.68, h * 0.20),
+            (w * 0.83, h * 0.50),
+            (w * 0.68, h * 0.80),
+            (w * 0.53, h * 0.80),
+            (w * 0.68, h * 0.50),
+        ]
+
+        for chevron in (chevron_1, chevron_2):
+            pygame.draw.polygon(arrow_surf, jaune_boost, chevron)
+            pygame.draw.polygon(arrow_surf, contour_orange, chevron, 2)
+
+        rotated = pygame.transform.rotate(arrow_surf, angle)
+        surface.blit(rotated, (0, 0))
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         if self.sprite and self.sprite.get_width() == tile_size:
@@ -92,6 +138,12 @@ class RoadTile:
             surface.fill((80, 80, 90))
             pygame.draw.rect(surface, (255,255,255), surface.get_rect(), 1)
 
+#Pour les checkpoints je considère que c'est comme l'asphalte et que 
+        if self.est_un_boost:
+            surface.fill((80, 80, 90))
+            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
+            self._draw_boost_arrows(surface, self.BOOST_ANGLES[self.terrain_type])
+
 
         self.sprite = surface
         return self.sprite
@@ -112,4 +164,6 @@ class RoadTile:
 6: Départ du joueur 2 
 
 7: Case item (que l'on va rajouter après) 
+
+8,9,10,11: sont des checkpoints et des boosts(chacun ayant sont orientations) ; 8 = Droite, 9 = Haut, 10 = Gauche, 11 = Bas
 """

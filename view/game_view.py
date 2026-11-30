@@ -1,7 +1,7 @@
 import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
-    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
+    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,HUD_size,
     GameState
 )
 from model.game_model import GameModel
@@ -31,6 +31,8 @@ class GameView:
 
         elif model.state == GameState.SELECT_PLAYER:
             self.draw_select_player(model)
+        elif model.state == GameState.WIN:
+            self.draw_win(model)
 
         pygame.display.flip()
 
@@ -85,6 +87,60 @@ class GameView:
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
+    def draw_win(self, model: GameModel) -> None:
+        """
+        Affiche l'écran de fin de course avec le vainqueur.
+
+        Dessine le titre de victoire, un encart identifiant le véhicule gagnant
+        (numéro/nom et pastille de couleur), ainsi que la liste verticale des
+        actions disponibles (recommencer, changer de circuit ou quitter).
+        """
+        cx = WINDOW_WIDTH // 2
+
+        # 1. Titre principal
+        title_surf = self.font.render("Course terminée !", True, COLOR_ACCENT)
+        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 130)))
+
+        #Ici on voit fait la gestion du gagnant
+        
+        if model.gagnant is not None:
+            if len(model.vehicules) == 1:
+                win_text = "Victoire !"
+            else:
+                win_text = f"Vainqueur :  {model.gagnant.name}"
+
+            win_surf = self.font.render(win_text, True, COLOR_TEXT)
+
+            # Pastille de couleur de la voiture gagnante + texte centrés ensemble
+            badge_size = 20
+            gap = 12
+            total_w = badge_size + gap + win_surf.get_width()
+            start_x = cx - total_w // 2
+
+            badge_rect = pygame.Rect(start_x, 210 - badge_size // 2, badge_size, badge_size)
+            pygame.draw.rect(self.screen, model.gagnant.color, badge_rect, border_radius=4)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, badge_rect, 2, border_radius=4)
+
+            win_rect = win_surf.get_rect(midleft=(badge_rect.right + gap, 210))
+            self.screen.blit(win_surf, win_rect)
+
+        # 3. Boutons d'options (même mise en page que draw_pause)
+        options = [
+            "Recommencer (Touche R)",
+            "Select Circuit (Touche C)",
+            "Quitter (Echap)",
+        ]
+
+        for i, label in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
+
+            text_surf = self.font.render(
+                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT
+            )
+            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def draw_select_player(self, model: GameModel)-> None:
         """
@@ -149,6 +205,36 @@ class GameView:
 
 
 
+    def _draw_hud(self, model : GameModel) -> None:
+        box_w, box_h = HUD_size
+        marge = 20
+
+        for idx , voiture in enumerate(model.vehicules):
+            tours = max(0, voiture.nb_turn)
+
+            if len(model.vehicules) == 1:
+                texte = f"Lap : {model.nb_turn-tours}"
+                x = marge
+
+            else: 
+                texte = f"P{idx+1} - Lap {model.nb_turn -tours}"
+                x = marge if idx == 0 else WINDOW_WIDTH-box_w-marge #à droite pour le joueur 1 et à gauche pour le joueur 2 
+
+            rect = pygame.Rect(x, marge, box_w, box_h)
+
+            #On va venir dessiner 2 rectangles pour le HUD 1 pour le fond et l'autre pour l'épaisseur le contour du HUD 
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius = 8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
+
+            #C'est juste pour que le HUD correspond à la couleur de la voiture correspondante 
+            badge_rect = pygame.Rect(rect.x + 12, rect.centery - 8, 16, 16)
+            pygame.draw.rect(self.screen, voiture.color, badge_rect, border_radius=4)
+            #Et puis on va venir faire l'affichage du texte que l'on a fait 
+            text_surf = self.font.render(texte, True, COLOR_TEXT)
+            text_rect = text_surf.get_rect(midleft=(badge_rect.right + 12, rect.centery))
+            self.screen.blit(text_surf, text_rect)
+
+
     def _draw_racing(self, model: GameModel) -> None:
 
         for row_idx, row in enumerate(model.circuit.grid):
@@ -163,3 +249,6 @@ class GameView:
         for voiture in model.vehicules:
             surf, rect = voiture.get_rotated_sprite()
             self.screen.blit(surf, rect)
+
+
+        self._draw_hud(model)

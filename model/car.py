@@ -8,7 +8,7 @@ from constants import (
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0)):
+    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0), name = 'player 1'):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -17,12 +17,23 @@ class Car:
         self.color = color 
         self.vit_rot =0.
 
+        self.name = name #ça c'est juste pour tester si mes checkpoints validés marchent bien 
+        #Gestion des tours 
+        self.nb_turn: int = 0
+        self.checkpoint_valide: list = []  
+
 
         #Gestion Drift
         self.vitesse_dir: float = 0.0
         self.is_drifting: bool = False
 
         self.sprite = self.build_sprite()
+
+    def __str__(self):
+        return self.name
+
+    def __repr__(self):
+        return str(self)
 
     def accelerate(self) -> None:
         # Changement de type d'acceleration d'un mode linéaire (avant) à un  mode logarithmique, plus naturelle

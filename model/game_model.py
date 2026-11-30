@@ -1,4 +1,4 @@
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState, GRID_ROWS, GRID_COLS, NB_BOOST_align, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
@@ -18,11 +18,17 @@ class GameModel:
         self.case_item: list[tuple[int, int]] = []
         self.vehicules: list[Car] = []
 
+        #Gestion du système de win
+        self.nb_turn: int = 3
+        self.checkpoint: list[tuple[int , int]] = []
+        self.gagnant: Car | None = None 
+
     def load_circuit(self, plan_circuit: list[list[int]]) -> None:
         """Construit la grille de tuiles et repère les cases départ et items."""
         grille_objets = []
         self.case_depart = []
         self.case_item = []
+        self.checkpoint = []
 
         for row_idx, ligne in enumerate(plan_circuit):
             ligne_tuiles = []
@@ -33,6 +39,9 @@ class GameModel:
                     self.case_depart.append((col_idx, row_idx))
                 elif type_terrain == 7:
                     self.case_item.append((col_idx, row_idx))
+                elif type_terrain in {8, 9, 10, 11}:
+                    self.checkpoint.append((col_idx, row_idx))
+
 
                 ligne_tuiles.append(tuile)
             grille_objets.append(ligne_tuiles)
@@ -44,38 +53,81 @@ class GameModel:
         """Place tous les joueurs actifs sur leur case de départ."""
         #On va chercher à faire le point de départ à partir de l'attribut case_depart 
         self.vehicules = []
+        self.gagnant = None
+
         if not self.case_depart:
             joueur1 = Car(7, 1)
         else: 
             joueur1 = Car(*self.case_depart[0])
+        joueur1.nb_turn = self.nb_turn
+        joueur1.checkpoint_valide = []
         self.vehicules.append(joueur1)
 
         #Création du deuxième joueur
         if self.nb_player == 2:
             if len(self.case_depart) >1:
                 joueur2 = Car(*self.case_depart[1], color= (0,0,255))
-
+            elif self.case_depart:
+                base_col, base_row = self.case_depart[0]
+                joueur2 = Car(base_col + 1, base_row, color=(0, 0, 255))
             else:
-                joueur2 = Car(self.vehicules[0].x + 1 , self.vehicules[0].y +1, color=(0,0,255))
+                joueur2 = Car(8, 1, color=(0, 0, 255))
+                
+            joueur2.nb_turn = self.nb_turn
+            joueur2.checkpoint_valide = []
             self.vehicules.append(joueur2)
 
 
     def respawn_single_car(self, player_idx: int) -> None:
         """Replace uniquement le véhicule sorti de piste sans toucher aux autres."""
+        voiture = self.vehicules[player_idx]
 
-        if player_idx == 0:
-            if not self.case_depart:
-                self.vehicules[player_idx] = Car(7, 1)
-            else: 
-                self.vehicules[player_idx] = Car(*self.case_depart[0])
+            #Priorité au dernier checkpoint validé par ce véhicule
+        if voiture.checkpoint_valide:
+                col, row = voiture.checkpoint_valide[-1]
 
-        else: 
-            if len(self.case_depart) >1:
-                joueur2 = Car(*self.case_depart[1], color= (0,0,255))
+            #Sinon, case de départ attribuée au joueur
+        elif player_idx < len(self.case_depart):
+                col, row = self.case_depart[player_idx]
 
-            else:
-                joueur2 = Car(self.vehicules[0].x + 1 , self.vehicules[0].y +1, color=(0,0,255))
-            self.vehicules.append(joueur2)
+            #Sinon, décalage à côté de la première case de départ disponible
+        elif self.case_depart:
+                base_col, base_row = self.case_depart[0]
+                col, row = base_col + player_idx, base_row
+
+            #Position de secours par défaut
+        else:
+                col, row = 7 + player_idx, 3
+
+        #Ensuite, on reset toutes les physiques pour éviter de continuer d'avancer en tombant 
+        voiture.x = col * TILE_SIZE + TILE_SIZE // 2
+        voiture.y = row * TILE_SIZE + TILE_SIZE // 2
+        voiture.speed = 0.0
+        voiture.angle = 90.0
+        voiture.angle_volant = 0.0
+        voiture.vit_rot = 0.0
+        voiture.vitesse_dir = 90.0
+        voiture.is_drifting = False
+
+    def turn_complete(self, voiture: Car) -> bool:
+        """
+        Valide un tour si tous les barrages de checkpoints ont été franchis.
+        Returns:
+            True si le véhicule vient de terminer la course (nb_turn <= 0), False sinon. On met <= pour que toutes les possiboilités soient prises
+            en compte 
+        """
+        nb_checkpoints_requis = len(self.checkpoint) // NB_BOOST_align #On fait ça pour éviter que l'on doit passer par absolument TOUT les checkpoints
+
+        if len(voiture.checkpoint_valide) >= nb_checkpoints_requis:
+            voiture.nb_turn -= 1
+            voiture.checkpoint_valide.clear()
+
+            if voiture.nb_turn <= 0:
+                self.gagnant = voiture
+                self.state = GameState.WIN
+                return True
+
+        return False
 
 
     def update(self) -> None:
@@ -150,6 +202,28 @@ class GameModel:
             elif tuile_direction.est_un_mur:
                 voiture.x, voiture.y = x0, y0
                 voiture.speed = -voiture.speed * 0.7
+
+            #Ici on fait la gestion du passage des checkpoints 
+            elif tuile_direction.est_un_checkpoint:
+                pos = (tuile_direction.col, tuile_direction.row)
+                #L'idée est de faire la distance entre le point de la tuile et le point du dernier checkpoint validé et si ce point est égale ou plus grand que la largeur
+                #de notre circuit alors notre notre variable deja_pris devient False  
+                deja_pris = any(
+                    abs(pos[0] - c) + abs(pos[1] - r) <= NB_BOOST_align
+                    for (c, r) in voiture.checkpoint_valide
+                )
+                if not deja_pris:
+                    voiture.checkpoint_valide.append(pos)
+
+            elif tuile_direction.ligne_arrive:
+                self.turn_complete(voiture)
+
+                
+
+
+
+
+
 #Je remets la légende ici pour ne pas avoir a le refaire plus tard 
 
 
@@ -170,4 +244,6 @@ class GameModel:
 6: 2ème départ 
 
 7 : Case Item 
+
+8 : Checkpoint 
 """

@@ -6,6 +6,12 @@ TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
 
+
+HUD_size = (260 , 46) #taille de l'hud
+
+
+NB_BOOST_align = 2 #largeur du circuit 
+
 CAR_ACCELERATION = 2.0
 CAR_WIDTH = 15
 CAR_HEIGHT = 35
@@ -21,6 +27,7 @@ class GameState:
     PAUSE = "pause"
     SELECT_CIRCUIT  = "sélection du circuit"
     SELECT_PLAYER = "Sélection des joueurs" 
+    WIN = "Jeu gagné"
 
 
 # --- Couleurs UI ---
