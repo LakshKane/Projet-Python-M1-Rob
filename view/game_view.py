@@ -6,18 +6,31 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
+from model.car import dessiner_voiture
+from model.circuit import LISTE_CIRCUITS
 
+
+COULEUR_TEXTE_SOMBRE = (25, 25, 35)
 
 
 class GameView:
+    """
+    Partie Vue du MVC : dessine l'état du modèle à l'écran avec pygame.
+    La vue lit le modèle mais ne le modifie jamais.
+    """
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.police_titre = pygame.font.SysFont("Arial", 60, bold=True)
+        self.police_petite = pygame.font.SysFont("Arial", 18)
         self.particules:list[list] = []
 
-    def draw(self, model: GameModel) -> None:
+        #Le fond des menus ne change jamais : on le dessine une seule fois ici
+        self.fond_menu = self.creer_fond_menu()
 
+    def draw(self, model: GameModel) -> None:
+        """Dessine l'écran qui correspond à l'état actuel du jeu."""
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -36,62 +49,223 @@ class GameView:
         elif model.state == GameState.SELECT_PLAYER:
             self.draw_select_player(model)
 
+        elif model.state == GameState.SELECT_VOITURE:
+            self.draw_select_voiture(model)
+
         elif model.state == GameState.WIN:
             self.draw_win(model)
 
         pygame.display.flip()
 
 
-    def _draw_menu(self, model: GameModel) -> None:
+    # ------------------------------------------------------------------
+    #Outils de dessin réutilisés par tous les menus
+    # ------------------------------------------------------------------
+
+    def creer_fond_menu(self) -> pygame.Surface:
+        """Crée le fond des menus : une couleur unie avec un damier de course en haut et en bas."""
+        fond = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+        fond.fill(COLOR_BG)
+
+        #Damier noir et blanc (comme un drapeau d'arrivée) en haut et en bas de l'écran
+        taille_case = 16
+        for y_bande in (0, WINDOW_HEIGHT - 2 * taille_case):
+            for ligne in range(2):
+                for colonne in range(WINDOW_WIDTH // taille_case + 1):
+                    if (ligne + colonne) % 2 == 0:
+                        couleur = (235, 235, 235)
+                    else:
+                        couleur = (20, 20, 20)
+                    case = (colonne * taille_case, y_bande + ligne * taille_case, taille_case, taille_case)
+                    pygame.draw.rect(fond, couleur, case)
+        return fond
+
+    def dessiner_titre(self, texte: str, y: int) -> None:
+        """Écrit un grand titre centré, avec une ombre pour qu'il ressorte."""
         cx = WINDOW_WIDTH // 2
+        ombre = self.police_titre.render(texte, True, (0, 0, 0))
+        titre = self.police_titre.render(texte, True, COLOR_ACCENT)
+        self.screen.blit(ombre, ombre.get_rect(center=(cx + 3, y + 3)))
+        self.screen.blit(titre, titre.get_rect(center=(cx, y)))
 
-        title_surf = self.font.render(
-            "Jeu de course 2D", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
+    def dessiner_sous_titre(self, texte: str, y: int, couleur: tuple = COLOR_TEXT) -> None:
+        """Écrit un texte moyen centré sous le titre."""
+        surf = self.font.render(texte, True, couleur)
+        self.screen.blit(surf, surf.get_rect(center=(WINDOW_WIDTH // 2, y)))
 
-        options = [("JOUER (Enter)", GameState.RACING),
-                   ("QUITTER (Escape)", None)]
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
-
-
-
-#Cette méthode a été mis en place pour afficher le menu de selection du circuit, c'est drastiquement la même que pour le menu à quelques détails  prêt
-    def draw_select_circuit(self, model: GameModel)-> None:
+    def dessiner_bouton(self, texte: str, touche: str, rect: pygame.Rect) -> None:
         """
-        Dessine au joueur le menu de sélection des circuits
+        Dessine un bouton de menu.
 
-        Args: 
+        texte : ce qui est écrit sur le bouton
+        touche : la touche à utiliser, affichée en petit à droite (par ex. "Entrée")
+        """
+        #Ombre sous le bouton, puis le bouton lui-même
+        pygame.draw.rect(self.screen, (0, 0, 0), rect.move(4, 4), border_radius=12)
+        pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=12)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=12)
+
+        surf_texte = self.font.render(texte, True, COLOR_TEXT)
+        self.screen.blit(surf_texte, surf_texte.get_rect(midleft=(rect.x + 24, rect.centery)))
+
+        #Petite étiquette avec la touche à droite du bouton
+        if touche:
+            surf_touche = self.police_petite.render(touche, True, COLOR_ACCENT)
+            cadre = surf_touche.get_rect(midright=(rect.right - 20, rect.centery)).inflate(14, 8)
+            pygame.draw.rect(self.screen, COLOR_ACCENT, cadre, 1, border_radius=6)
+            self.screen.blit(surf_touche, surf_touche.get_rect(center=cadre.center))
+
+    def dessiner_liste_boutons(self, options: list, y_depart: int) -> None:
+        """Dessine une liste verticale de boutons (texte, touche), centrée à l'écran."""
+        largeur, hauteur, ecart = 380, 58, 78
+        for i, (texte, touche) in enumerate(options):
+            rect = pygame.Rect(0, 0, largeur, hauteur)
+            rect.center = (WINDOW_WIDTH // 2, y_depart + i * ecart)
+            self.dessiner_bouton(texte, touche, rect)
+
+    def dessiner_aide(self, texte: str) -> None:
+        """Écrit une ligne d'aide en bas de l'écran (au-dessus du damier)."""
+        surf = self.police_petite.render(texte, True, (170, 170, 200))
+        self.screen.blit(surf, surf.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT - 60)))
+
+    def dessiner_voile_sombre(self) -> None:
+        """Assombrit tout l'écran (utile pour afficher un menu par-dessus la course)."""
+        voile = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        voile.fill((0, 0, 0, 170))
+        self.screen.blit(voile, (0, 0))
+
+
+    # ------------------------------------------------------------------
+    # Les différents écrans
+    # ------------------------------------------------------------------
+
+    def _draw_menu(self, model: GameModel) -> None:
+        """Dessine le menu principal."""
+        self.screen.blit(self.fond_menu, (0, 0))
+        self.dessiner_titre("COURSE 2D", 170)
+        self.dessiner_sous_titre("Jeu de course à 1 ou 2 joueurs", 235, (190, 190, 220))
+
+        #Deux voitures décoratives de chaque côté du titre
+        for x, couleur, angle in ((150, (220, 40, 40), -20), (WINDOW_WIDTH - 150, (40, 100, 230), 20)):
+            voiture = dessiner_voiture(couleur, 45, 105)
+            voiture = pygame.transform.rotate(voiture, angle)
+            self.screen.blit(voiture, voiture.get_rect(center=(x, 200)))
+
+        options = [("Jouer", "Entrée"),
+                   ("Quitter", "Echap")]
+        self.dessiner_liste_boutons(options, 380)
+        self.dessiner_aide("Entrée : jouer    Echap : quitter")
+
+
+    def draw_select_player(self, model: GameModel)-> None:
+        """
+        Dessine au joueur le menu de sélection du nombre de joueur
+
+        Args:
         model : Instance du modèle représentant l'état actuel du jeu.
         """
+        self.screen.blit(self.fond_menu, (0, 0))
+        self.dessiner_titre("Nombre de joueurs", 150)
 
-        cx = WINDOW_WIDTH // 2
+        options = [("1 joueur", "1"),
+                   ("2 joueurs", "2"),
+                   ("Retour", "Echap")]
+        self.dessiner_liste_boutons(options, 320)
+        self.dessiner_aide("1 ou 2 : choisir    Echap : retour")
 
-        title_surf = self.font.render(
-            "Menu sélection du circuit", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
 
-        options = [("Circuit 1 (Press 1)", GameState.RACING),
-                   ("Circuit Asphalte (Press 2)", GameState.RACING),
-                   ("Back (Echap)", GameState.SELECT_PLAYER)]
-        
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+    def draw_select_voiture(self, model: GameModel) -> None:
+        """
+        Dessine le menu de choix de la voiture : une carte par voiture,
+        avec un aperçu, ses statistiques et la touche (1, 2 ou 3) à appuyer pour la choisir.
+        """
+        self.screen.blit(self.fond_menu, (0, 0))
+        self.dessiner_titre("Choix de la voiture", 110)
 
+        joueur = model.joueur_qui_choisit
+        if model.nb_player == 2:
+            self.dessiner_sous_titre(f"Joueur {joueur + 1}, choisis ta voiture", 175)
+        else:
+            self.dessiner_sous_titre("Choisis ta voiture", 175)
+
+        nb_modeles = len(model.modeles_voitures)
+        largeur_carte, hauteur_carte, ecart = 210, 330, 24
+        largeur_totale = nb_modeles * largeur_carte + (nb_modeles - 1) * ecart
+        x_depart = (WINDOW_WIDTH - largeur_totale) // 2
+
+        for i, modele in enumerate(model.modeles_voitures):
+            x = x_depart + i * (largeur_carte + ecart)
+            carte = pygame.Rect(x, 230, largeur_carte, hauteur_carte)
+            self.dessiner_carte_voiture(modele, str(i + 1), carte)
+
+            #En mode 2 joueurs, on rappelle la voiture déjà choisie par le joueur 1
+            if model.nb_player == 2 and joueur == 1 and i == model.choix_voitures[0]:
+                etiquette = self.police_petite.render("J1", True, COULEUR_TEXTE_SOMBRE)
+                cadre = pygame.Rect(carte.x + 10, carte.y + 10, 34, 24)
+                pygame.draw.rect(self.screen, (255, 255, 255), cadre, border_radius=6)
+                self.screen.blit(etiquette, etiquette.get_rect(center=cadre.center))
+
+        self.dessiner_aide("1, 2 ou 3 : choisir la voiture    Echap : retour")
+
+    def dessiner_carte_voiture(self, modele, touche: str, carte: pygame.Rect) -> None:
+        """Dessine la carte d'une voiture : touche à appuyer, nom, aperçu, barres de statistiques et description."""
+        pygame.draw.rect(self.screen, (0, 0, 0), carte.move(5, 5), border_radius=14)
+        pygame.draw.rect(self.screen, COLOR_PANEL, carte, border_radius=14)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, carte, 2, border_radius=14)
+
+        #Touche à appuyer pour choisir cette voiture, en haut à droite de la carte
+        surf_touche = self.police_petite.render(touche, True, COLOR_ACCENT)
+        cadre = pygame.Rect(carte.right - 40, carte.y + 10, 28, 24)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, cadre, 1, border_radius=6)
+        self.screen.blit(surf_touche, surf_touche.get_rect(center=cadre.center))
+
+        #Nom de la voiture
+        nom = self.font.render(modele.nom, True, COLOR_TEXT)
+        self.screen.blit(nom, nom.get_rect(center=(carte.centerx, carte.y + 30)))
+
+        #Aperçu de la voiture en grand, sur un disque sombre
+        pygame.draw.circle(self.screen, (45, 45, 75), (carte.centerx, carte.y + 120), 62)
+        apercu = dessiner_voiture(modele.couleur, 40, 94)
+        self.screen.blit(apercu, apercu.get_rect(center=(carte.centerx, carte.y + 120)))
+
+        #Barres de statistiques
+        self.dessiner_barre_stat("Accélération", modele.coef_acceleration, carte.x + 20, carte.y + 200, carte.width - 40)
+        self.dessiner_barre_stat("Maniabilité", modele.coef_maniabilite, carte.x + 20, carte.y + 245, carte.width - 40)
+
+        #Petite description
+        description = self.police_petite.render(modele.description, True, (190, 190, 220))
+        self.screen.blit(description, description.get_rect(center=(carte.centerx, carte.bottom - 22)))
+
+    def dessiner_barre_stat(self, nom: str, valeur: float, x: int, y: int, largeur: int) -> None:
+        """Dessine le nom d'une statistique et une barre remplie selon sa valeur (1.4 = barre pleine)."""
+        texte = self.police_petite.render(nom, True, COLOR_TEXT)
+        self.screen.blit(texte, (x, y))
+
+        fond_barre = pygame.Rect(x, y + 24, largeur, 10)
+        remplissage = fond_barre.copy()
+        remplissage.width = int(largeur * min(valeur / 1.4, 1.0))
+        pygame.draw.rect(self.screen, (60, 60, 90), fond_barre, border_radius=5)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, remplissage, border_radius=5)
+
+
+    def draw_select_circuit(self, model: GameModel)-> None:
+        """
+        Dessine au joueur le menu de sélection des circuits : un bouton par circuit.
+
+        Args:
+        model : Instance du modèle représentant l'état actuel du jeu.
+        """
+        self.screen.blit(self.fond_menu, (0, 0))
+        self.dessiner_titre("Choix du circuit", 130)
+
+        #Un bouton par circuit, puis le bouton retour
+        options = []
+        for i, (nom, grille) in enumerate(LISTE_CIRCUITS):
+            options.append((nom, str(i + 1)))
+        options.append(("Retour", "Echap"))
+        self.dessiner_liste_boutons(options, 300)
+
+        self.dessiner_aide("1 ou 2 : lancer la course    Echap : retour")
 
     def _draw_fireworks(self) -> None:
         """Ici j'ai vu une petite animation d'un feu d'artifice sur insta je voulais l'implémenter car je trouvais ça cool"""
@@ -117,24 +291,19 @@ class GameView:
 
         self.particules = [p for p in self.particules if p[2] > 0]
 
-
     def draw_win(self, model: GameModel) -> None:
         """
         Affiche l'écran de fin de course avec le vainqueur.
 
-        Dessine le titre de victoire, un encart identifiant le véhicule gagnant
-        (numéro/nom et pastille de couleur), ainsi que la liste verticale des
-        actions disponibles (recommencer, changer de circuit ou quitter).
+        Dessine le titre de victoire, la voiture gagnante avec son nom,
+        ainsi que la liste verticale des actions disponibles
+        (recommencer, changer de circuit ou quitter).
         """
+        self.screen.blit(self.fond_menu, (0, 0))
         self._draw_fireworks()
-        cx = WINDOW_WIDTH // 2
+        self.dessiner_titre("Course terminée !", 130)
 
-        # 1. Titre principal
-        title_surf = self.font.render("Course terminée !", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 130)))
-
-        #Ici on voit fait la gestion du gagnant
-        
+        #Ici on fait la gestion du gagnant
         if model.gagnant is not None:
             if len(model.vehicules) == 1:
                 win_text = "Victoire !"
@@ -143,101 +312,37 @@ class GameView:
 
             win_surf = self.font.render(win_text, True, COLOR_TEXT)
 
-            # Pastille de couleur de la voiture gagnante + texte centrés ensemble
-            badge_size = 20
-            gap = 12
-            total_w = badge_size + gap + win_surf.get_width()
-            start_x = cx - total_w // 2
+            #Aperçu de la voiture gagnante couchée + texte, centrés ensemble
+            voiture = pygame.transform.rotate(dessiner_voiture(model.gagnant.color, 24, 56), -90)
+            gap = 16
+            total_w = voiture.get_width() + gap + win_surf.get_width()
+            start_x = WINDOW_WIDTH // 2 - total_w // 2
 
-            badge_rect = pygame.Rect(start_x, 210 - badge_size // 2, badge_size, badge_size)
-            pygame.draw.rect(self.screen, model.gagnant.color, badge_rect, border_radius=4)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, badge_rect, 2, border_radius=4)
+            self.screen.blit(voiture, voiture.get_rect(midleft=(start_x, 215)))
+            self.screen.blit(win_surf, win_surf.get_rect(midleft=(start_x + voiture.get_width() + gap, 215)))
 
-            win_rect = win_surf.get_rect(midleft=(badge_rect.right + gap, 210))
-            self.screen.blit(win_surf, win_rect)
-
-        # 3. Boutons d'options (même mise en page que draw_pause)
-        options = [
-            "Recommencer (Touche R)",
-            "Select Circuit (Touche C)",
-            "Quitter (Echap)",
-        ]
-
-        for i, label in enumerate(options):
-            y = 400 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
-
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT
-            )
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+        options = [("Recommencer", "R"),
+                   ("Changer de circuit", "C"),
+                   ("Quitter", "Echap")]
+        self.dessiner_liste_boutons(options, 400)
 
 
-
-
-    def draw_select_player(self, model: GameModel)-> None:
+    def draw_pause(self, model: GameModel) -> None:
         """
-        Dessine au joueur le menu de sélection du nombre de joueur 
-
-        Args: 
-        model : Instance du modèle représentant l'état actuel du jeu.
-        """
-
-        cx = WINDOW_WIDTH // 2
-
-        title_surf = self.font.render(
-            "Menu sélection du circuit", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
-
-        options = [("Mode Solo (Press 1)", GameState.SELECT_CIRCUIT),
-                   ("Mode 2 joueurs (Press 2)", GameState.SELECT_CIRCUIT),
-                   ("Back (Echap)", GameState.MENU)]
-        
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 300, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
-
-
-    def draw_pause(self, model: GameModel) -> None: 
-
-        """
-        Affiche l'écran du menu pause sur la fenêtre de jeu.
+        Affiche le menu pause par-dessus la course (la course reste visible derrière, assombrie).
 
         Args:
         model: Instance du modèle représentant l'état actuel du jeu.
-        
         """
-        cx = WINDOW_WIDTH // 2
+        self._draw_racing(model)
+        self.dessiner_voile_sombre()
+        self.dessiner_titre("Pause", 170)
 
-        title_surf = self.font.render(
-            "Pause", True, COLOR_ACCENT
-        )
-        self.screen.blit(title_surf, title_surf.get_rect(center = (cx, 160)))
-
-        options = [("Reprendre (Enter)", GameState.RACING),
-                   ("Recommencer (Touche R)", GameState.RACING),
-                   ("Select Circuit (Touche C)", GameState.SELECT_CIRCUIT), 
-                   ("Quitter (Echap)", None)
-                    ]
-
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                            rect, 2, border_radius=8)
-            text_surf = self.font.render(
-            label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
-
+        options = [("Reprendre", "Entrée"),
+                   ("Recommencer", "R"),
+                   ("Changer de circuit", "C"),
+                   ("Quitter", "Echap")]
+        self.dessiner_liste_boutons(options, 300)
 
 
     def _draw_hud(self, model : GameModel) -> None:
@@ -251,26 +356,29 @@ class GameView:
                 texte = f"Lap : {model.nb_turn-tours}"
                 x = marge
 
-            else: 
+            else:
                 texte = f"P{idx+1} - Lap {model.nb_turn -tours}"
-                x = marge if idx == 0 else WINDOW_WIDTH-box_w-marge #à droite pour le joueur 1 et à gauche pour le joueur 2 
+                x = marge if idx == 0 else WINDOW_WIDTH-box_w-marge #à gauche pour le joueur 1 et à droite pour le joueur 2
 
             rect = pygame.Rect(x, marge, box_w, box_h)
 
-            #On va venir dessiner 2 rectangles pour le HUD 1 pour le fond et l'autre pour l'épaisseur le contour du HUD 
+            #On va venir dessiner 2 rectangles pour le HUD 1 pour le fond et l'autre pour l'épaisseur le contour du HUD
             pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius = 8)
             pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
 
-            #C'est juste pour que le HUD correspond à la couleur de la voiture correspondante 
+            #C'est juste pour que le HUD correspond à la couleur de la voiture correspondante
             badge_rect = pygame.Rect(rect.x + 12, rect.centery - 8, 16, 16)
             pygame.draw.rect(self.screen, voiture.color, badge_rect, border_radius=4)
-            #Et puis on va venir faire l'affichage du texte que l'on a fait 
+            #Et puis on va venir faire l'affichage du texte que l'on a fait
             text_surf = self.font.render(texte, True, COLOR_TEXT)
             text_rect = text_surf.get_rect(midleft=(badge_rect.right + 12, rect.centery))
             self.screen.blit(text_surf, text_rect)
 
 
     def _draw_racing(self, model: GameModel) -> None:
+        """Dessine le circuit, les voitures puis le HUD."""
+        if model.circuit is None:
+            return
 
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
@@ -278,9 +386,6 @@ class GameView:
                 self.screen.blit(
                     sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
 
-        if model.circuit is None:
-            return
-        
         for voiture in model.vehicules:
             surf, rect = voiture.get_rotated_sprite()
             self.screen.blit(surf, rect)

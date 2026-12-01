@@ -79,3 +79,10 @@ grille_cicuit_asphalte = [
     [0, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ]
+
+
+#Liste des circuits proposés dans le menu : (nom affiché, grille)
+LISTE_CIRCUITS = [
+    ("Circuit 1", grille_circuit1),
+    ("Circuit Asphalte", grille_cicuit_asphalte),
+]

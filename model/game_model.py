@@ -2,6 +2,7 @@ from constants import GameState, GRID_ROWS, GRID_COLS, NB_BOOST_align, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import RoadTile
+from model.modele_voiture import MODELES_VOITURES
 import pygame 
 
 
@@ -22,6 +23,27 @@ class GameModel:
         self.nb_turn: int = 3
         self.checkpoint: list[tuple[int , int]] = []
         self.gagnant: Car | None = None 
+
+        #Gestion des menus de choix (voiture et circuit)
+        self.modeles_voitures = MODELES_VOITURES
+        self.choix_voitures: list[int] = [0, 0]  #indice de la voiture choisie par chaque joueur
+        self.joueur_qui_choisit: int = 0         #0 = joueur 1, 1 = joueur 2
+
+    def commencer_choix_voitures(self) -> None:
+        """Remet le menu de choix des voitures au début (c'est le joueur 1 qui choisit)."""
+        self.joueur_qui_choisit = 0
+
+    def choisir_voiture(self, indice_voiture: int) -> bool:
+        """
+        Donne la voiture au joueur qui est en train de choisir, puis passe au joueur suivant.
+        Renvoie True quand tous les joueurs ont choisi leur voiture.
+        """
+        self.choix_voitures[self.joueur_qui_choisit] = indice_voiture
+
+        if self.joueur_qui_choisit + 1 < self.nb_player:
+            self.joueur_qui_choisit += 1
+            return False
+        return True
 
     def load_circuit(self, plan_circuit: list[list[int]]) -> None:
         """Construit la grille de tuiles et repère les cases départ et items."""
@@ -55,10 +77,14 @@ class GameModel:
         self.vehicules = []
         self.gagnant = None
 
+        #On donne à chaque joueur la voiture qu'il a choisie dans le menu
+        modele1 = self.modeles_voitures[self.choix_voitures[0]]
+        modele2 = self.modeles_voitures[self.choix_voitures[1]]
+
         if not self.case_depart:
-            joueur1 = Car(7, 1)
+            joueur1 = Car(7, 1, color=modele1.couleur, modele=modele1)
         else: 
-            joueur1 = Car(*self.case_depart[0])
+            joueur1 = Car(*self.case_depart[0], color=modele1.couleur, modele=modele1)
         joueur1.nb_turn = self.nb_turn
         joueur1.checkpoint_valide = []
         self.vehicules.append(joueur1)
@@ -66,12 +92,12 @@ class GameModel:
         #Création du deuxième joueur
         if self.nb_player == 2:
             if len(self.case_depart) >1:
-                joueur2 = Car(*self.case_depart[1], color= (0,0,255))
+                joueur2 = Car(*self.case_depart[1], color=modele2.couleur, modele=modele2)
             elif self.case_depart:
                 base_col, base_row = self.case_depart[0]
-                joueur2 = Car(base_col + 1, base_row, color=(0, 0, 255))
+                joueur2 = Car(base_col + 1, base_row, color=modele2.couleur, modele=modele2)
             else:
-                joueur2 = Car(8, 1, color=(0, 0, 255))
+                joueur2 = Car(8, 1, color=modele2.couleur, modele=modele2)
                 
             joueur2.nb_turn = self.nb_turn
             joueur2.checkpoint_valide = []

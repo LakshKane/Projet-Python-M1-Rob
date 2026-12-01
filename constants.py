@@ -27,6 +27,7 @@ class GameState:
     PAUSE = "pause"
     SELECT_CIRCUIT  = "sélection du circuit"
     SELECT_PLAYER = "Sélection des joueurs" 
+    SELECT_VOITURE = "Sélection de la voiture"
     WIN = "Jeu gagné"
 
 

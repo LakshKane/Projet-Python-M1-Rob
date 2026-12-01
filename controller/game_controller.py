@@ -8,7 +8,7 @@ from model.game_model import GameModel
 from view.game_view import GameView
 from controller.input_handler import InputHandler
 from model.circuit import (
-    Circuit, grille_circuit1,grille_cicuit_asphalte
+    Circuit, grille_circuit1,grille_cicuit_asphalte, LISTE_CIRCUITS
 )
 
 
@@ -65,6 +65,9 @@ class GameController:
 
         if state == GameState.SELECT_PLAYER:
             self.handle_select_player(key)
+
+        if state == GameState.SELECT_VOITURE:
+            self.handle_select_voiture(key)
             
         if state == GameState.WIN: 
             self.handle_win(key)
@@ -81,14 +84,49 @@ class GameController:
         """
         if key == pygame.K_1:
             self.model.nb_player = 1
-            self.model.state = GameState.SELECT_CIRCUIT
+            self.model.commencer_choix_voitures()
+            self.model.state = GameState.SELECT_VOITURE
 
         elif key == pygame.K_2:
             self.model.nb_player = 2 
-            self.model.state = GameState.SELECT_CIRCUIT
+            self.model.commencer_choix_voitures()
+            self.model.state = GameState.SELECT_VOITURE
 
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+
+    def handle_select_voiture(self, key: int) -> None:
+        """
+        Gère les entrées clavier dans le menu de choix de la voiture.
+
+            - 1, 2 ou 3 : choisir la voiture 1, 2 ou 3 (puis c'est au joueur 2 de choisir s'il y a 2 joueurs)
+            - Echap : revenir au choix du joueur 1, ou au menu du nombre de joueurs
+        """
+        indice_voiture = None
+        if key == pygame.K_1:
+            indice_voiture = 0
+        elif key == pygame.K_2:
+            indice_voiture = 1
+        elif key == pygame.K_3:
+            indice_voiture = 2
+
+        if indice_voiture is not None:
+            tout_le_monde_a_choisi = self.model.choisir_voiture(indice_voiture)
+            if tout_le_monde_a_choisi:
+                self.model.state = GameState.SELECT_CIRCUIT
+
+        elif key == pygame.K_ESCAPE:
+            if self.model.joueur_qui_choisit > 0:
+                self.model.joueur_qui_choisit -= 1
+            else:
+                self.model.state = GameState.SELECT_PLAYER
+
+    def lancer_circuit(self, indice: int) -> None:
+        """Charge le circuit numéro indice de LISTE_CIRCUITS et lance la course."""
+        nom, grille = LISTE_CIRCUITS[indice]
+        self.grille_actuelle = grille
+        self.model.load_circuit(grille)
+        self.model.state = GameState.RACING
 
     def handle_win(self, key: int) -> None:
         """
@@ -138,28 +176,23 @@ class GameController:
 
     Interprète la touche pressée pour modifier l'état du modèle de jeu pour rentrer dans le mode race:
 
-        -Key 1 : Le joueur a choisi le circuit 1
-        -Key 2 : Le joueur a choisi le circuit 2
+        -Key 1 : lancer le circuit 1
+        -Key 2 : lancer le circuit 2
+        -Echap : revenir au choix des voitures
 
     
     Toute autre touche est ignorée.
         """
 
         if key == pygame.K_1:
-            self.grille_actuelle = grille_circuit1
+            self.lancer_circuit(0)
 
-            self.model.load_circuit(grille_circuit1)#On va venir charger le circuit sélectionné 
-            self.model.state = GameState.RACING
-
-        
         elif key == pygame.K_2:
-            self.grille_actuelle = grille_cicuit_asphalte
-
-            self.model.load_circuit(grille_cicuit_asphalte)
-            self.model.state = GameState.RACING
+            self.lancer_circuit(1)
 
         elif key == pygame.K_ESCAPE:
-            self.model.state = GameState.SELECT_PLAYER
+            self.model.commencer_choix_voitures()
+            self.model.state = GameState.SELECT_VOITURE
             
 
     def handle_menu_key(self, key: int) -> None:
