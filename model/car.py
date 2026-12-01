@@ -8,7 +8,7 @@ from constants import (
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0), name = 'player 1'):
+    def __init__(self, start_col: int, start_row: int, color: tuple =(255,100,0), name = 'player 1'):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -126,6 +126,21 @@ class Car:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
         pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
                          CAR_HEIGHT), border_radius=5)
+
+
+        #ça c'est juste pour patienter en attendant d'implémenter un vrai sprite 
+        # Pare-brise avant
+        pare_brise = pygame.Rect(2, 7, CAR_WIDTH - 4, 7)
+        pygame.draw.rect(surf, (45, 55, 70), pare_brise, border_radius=2)
+
+        # Phares avant
+        pygame.draw.rect(surf, (255, 245, 170), (2, 1, 3, 2))
+        pygame.draw.rect(surf, (255, 245, 170), (CAR_WIDTH - 5, 1, 3, 2))
+
+        #Phares arrières
+        pygame.draw.rect(surf, (255, 60, 40), (2, CAR_HEIGHT-3, 3, 2))
+        pygame.draw.rect(surf, (255, 60, 40), (CAR_WIDTH - 5, CAR_HEIGHT-3, 3, 2)) 
+
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
