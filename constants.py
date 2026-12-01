@@ -12,12 +12,12 @@ HUD_size = (260 , 46) #taille de l'hud
 
 NB_BOOST_align = 2 #largeur du circuit 
 
-CAR_ACCELERATION = 2.0
+CAR_ACCELERATION = 1.5
 CAR_WIDTH = 15
 CAR_HEIGHT = 35
 ANGLE_BRAQUAGE = 20
-MAX_SPEED= 5
-MAX_REVERSE = -3
+MAX_SPEED= 3
+MAX_REVERSE = -2
 
 
 
