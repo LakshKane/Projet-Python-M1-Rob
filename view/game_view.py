@@ -1,4 +1,5 @@
 import pygame
+import random as rd
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,HUD_size,
@@ -13,6 +14,7 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.particules:list[list] = []
 
     def draw(self, model: GameModel) -> None:
 
@@ -21,6 +23,8 @@ class GameView:
             self._draw_menu(model)
 
         elif model.state == GameState.RACING:
+            if not (self.particules == []):
+                self.particules.clear()
             self._draw_racing(model)
 
         elif model.state == GameState.SELECT_CIRCUIT:
@@ -31,6 +35,7 @@ class GameView:
 
         elif model.state == GameState.SELECT_PLAYER:
             self.draw_select_player(model)
+
         elif model.state == GameState.WIN:
             self.draw_win(model)
 
@@ -87,6 +92,32 @@ class GameView:
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
+
+    def _draw_fireworks(self) -> None:
+        """Ici j'ai vu une petite animation d'un feu d'artifice sur insta je voulais l'implémenter car je trouvais ça cool"""
+        if not self.particules or rd.random() < 0.03:
+            center = pygame.Vector2(
+                rd.randint(100, max(101, WINDOW_WIDTH - 100)),
+                rd.randint(80, max(81, WINDOW_HEIGHT // 2)),
+            )
+            hue = rd.randint(0, 359)
+
+            for _ in range(80):
+                speed = pygame.Vector2(rd.uniform(1, 6), 0).rotate(rd.uniform(0, 360))
+                self.particules.append([center.copy(), speed, 100, hue])
+
+        for p in self.particules:
+            p[0] += p[1]       # Déplacement
+            p[1].y += 0.08     # Gravité
+            p[2] -= 1          # Diminution de la durée de vie / luminosité
+
+            color = pygame.Color(0)
+            color.hsva = (p[3], 100, max(0, p[2]), 100)
+            pygame.draw.circle(self.screen, color, p[0], 2)
+
+        self.particules = [p for p in self.particules if p[2] > 0]
+
+
     def draw_win(self, model: GameModel) -> None:
         """
         Affiche l'écran de fin de course avec le vainqueur.
@@ -95,6 +126,7 @@ class GameView:
         (numéro/nom et pastille de couleur), ainsi que la liste verticale des
         actions disponibles (recommencer, changer de circuit ou quitter).
         """
+        self._draw_fireworks()
         cx = WINDOW_WIDTH // 2
 
         # 1. Titre principal
@@ -132,7 +164,7 @@ class GameView:
         ]
 
         for i, label in enumerate(options):
-            y = 320 + i * 80
+            y = 400 + i * 80
             rect = pygame.Rect(cx - 140, y - 25, 280, 50)
             pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
             pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
@@ -141,6 +173,9 @@ class GameView:
                 label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT
             )
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+
+
+
 
     def draw_select_player(self, model: GameModel)-> None:
         """
@@ -162,7 +197,7 @@ class GameView:
         
         for i, (label, _) in enumerate(options):
             y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            rect = pygame.Rect(cx - 140, y - 25, 300, 50)
             pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
             pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
                              rect, 2, border_radius=8)
