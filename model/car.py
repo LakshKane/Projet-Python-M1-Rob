@@ -34,13 +34,21 @@ def dessiner_voiture(couleur: tuple, largeur: int = CAR_WIDTH, hauteur: int = CA
 
     #Bande du milieu
     pygame.draw.line(surf, couleur_sombre, (largeur // 2, hauteur // 2.5), (largeur // 2, hauteur - hauteur // 6), max(1, largeur // 8))
+
+    #Phares avant (jaunes) et phares arrière (rouges)
+    phare_l = max(2, largeur // 5)
+    phare_h = max(2, hauteur // 17)
+    pygame.draw.rect(surf, (255, 245, 170), (roue_l // 2 + 1, 1, phare_l, phare_h))
+    pygame.draw.rect(surf, (255, 245, 170), (largeur - roue_l // 2 - 1 - phare_l, 1, phare_l, phare_h))
+    pygame.draw.rect(surf, (255, 60, 40), (roue_l // 2 + 1, hauteur - 1 - phare_h, phare_l, phare_h))
+    pygame.draw.rect(surf, (255, 60, 40), (largeur - roue_l // 2 - 1 - phare_l, hauteur - 1 - phare_h, phare_l, phare_h))
     return surf
 
 
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0), name = 'player 1', modele: ModeleVoiture | None = None):
+    def __init__(self, start_col: int, start_row: int, color: tuple =(255,100,0), name = 'player 1', modele: ModeleVoiture | None = None):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
