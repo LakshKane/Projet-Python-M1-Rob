@@ -3,17 +3,53 @@ import math
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT,MAX_SPEED,MAX_REVERSE, TILE_SIZE, ANGLE_BRAQUAGE
 )
+from model.modele_voiture import ModeleVoiture, MODELES_VOITURES
+
+
+def dessiner_voiture(couleur: tuple, largeur: int = CAR_WIDTH, hauteur: int = CAR_HEIGHT) -> pygame.Surface:
+    """
+    Dessine une voiture vue de dessus sur une cercle transparent.
+
+    La fonction est en dehors de la classe Car pour que la vue puisse aussi
+    l'utiliser pour afficher un aperçu de la voiture dans le menu.
+    """
+    surf = pygame.Surface((largeur, hauteur), pygame.SRCALPHA)
+    couleur_sombre = (couleur[0] // 2, couleur[1] // 2, couleur[2] // 2)
+
+    #Les 4 roues noires
+    roue_l = max(2, largeur // 5)
+    roue_h = max(4, hauteur // 5)
+    for y_roue in (hauteur // 6, hauteur - hauteur // 6 - roue_h):
+        pygame.draw.rect(surf, (20, 20, 20), (0, y_roue, roue_l, roue_h), border_radius=1)
+        pygame.draw.rect(surf, (20, 20, 20), (largeur - roue_l, y_roue, roue_l, roue_h), border_radius=1)
+
+    #La carrosserie
+    carrosserie = pygame.Rect(roue_l // 2, 0, largeur - roue_l, hauteur)
+    pygame.draw.rect(surf, couleur, carrosserie, border_radius=max(2, largeur // 3))
+
+    #Le pare-brise à l'avant et l'aileron plus sombre à l'arrière
+    pare_brise = pygame.Rect(largeur // 4, hauteur // 5, largeur // 2, hauteur // 6)
+    pygame.draw.rect(surf, (170, 220, 255), pare_brise, border_radius=1)
+    pygame.draw.rect(surf, couleur_sombre, (roue_l // 2, hauteur - hauteur // 10, largeur - roue_l, hauteur // 10))
+
+    #Bande du milieu
+    pygame.draw.line(surf, couleur_sombre, (largeur // 2, hauteur // 2.5), (largeur // 2, hauteur - hauteur // 6), max(1, largeur // 8))
+    return surf
 
 
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0), name = 'player 1'):
+    def __init__(self, start_col: int, start_row: int, color: tuple =(255,0,0), name = 'player 1', modele: ModeleVoiture | None = None):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
         self.angle: float = 90.0
         self.angle_volant: float = 0.0
+        #Modèle de voiture choisi dans le menu (accélération, maniabilité, couleur)
+        if modele is None:
+            modele = MODELES_VOITURES[0]
+        self.modele = modele
         self.color = color 
         self.vit_rot =0.
 
@@ -37,11 +73,12 @@ class Car:
 
     def accelerate(self) -> None:
         # Changement de type d'acceleration d'un mode linéaire (avant) à un  mode logarithmique, plus naturelle
+        # L'accélération dépend du modèle de voiture choisi dans le menu
         if self.speed < 0:
-            self.speed += CAR_ACCELERATION * 1.5 
+            self.speed += self.modele.acceleration * 1.5 
         else:
             multiplicateur = 1.0 - (self.speed / MAX_SPEED)
-            self.speed += CAR_ACCELERATION * multiplicateur
+            self.speed += self.modele.acceleration * multiplicateur
 
         if self.speed >= MAX_SPEED:
             self.speed = MAX_SPEED
@@ -65,7 +102,7 @@ class Car:
         friction_derapage= : friction lors du dérapage diminuant l'angle de rotation
     
         """
-        #on va chercher à ce que la voiture puisse tourner aussi à la verticale en fonction de la valeur de l'angle 
+        #on va chercher à ce que la voiture puisse tourner aussi à la verticale en fonction de la valeur de l'angle
 
         #direction roues
         rad_volant = math.radians(self.angle_volant)
@@ -104,13 +141,13 @@ class Car:
             self.direction = 1 if self.speed >0 else -1
     
             if self.speed != 0:
-                self.angle_volant = -ANGLE_BRAQUAGE*self.direction
+                self.angle_volant = -self.modele.angle_braquage*self.direction
     
     def turn_right(self):
         self.direction = 1 if self.speed >0 else -1
     
         if self.speed != 0:
-            self.angle_volant = ANGLE_BRAQUAGE*self.direction
+            self.angle_volant = self.modele.angle_braquage*self.direction
 
     def rien(self) -> None:
         if self.speed > 0:
@@ -123,10 +160,7 @@ class Car:
                 self.speed = 0
 
     def build_sprite(self) -> pygame.Surface:
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
-        return surf
+        return dessiner_voiture(self.color)
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
