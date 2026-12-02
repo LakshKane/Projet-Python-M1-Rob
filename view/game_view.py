@@ -3,7 +3,7 @@ import random as rd
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,HUD_size,
-    GameState
+    GameState, GameItem
 )
 from model.game_model import GameModel
 from model.car import dessiner_voiture
@@ -375,6 +375,40 @@ class GameView:
             text_rect = text_surf.get_rect(midleft=(badge_rect.right + 12, rect.centery))
             self.screen.blit(text_surf, text_rect)
 
+            if voiture.objet_en_main is not None: 
+                # --- Création de l'icône de l'objet ---
+                # On crée un petit carré pour représenter l'objet dans l'inventaire
+                icone_surf = pygame.Surface((30, 30), pygame.SRCALPHA)
+                
+                # On choisit la couleur en fonction du nom de l'objet
+                if voiture.objet_en_main == GameItem.BANANE:
+                    icone_surf.fill("yellow")
+                elif voiture.objet_en_main == GameItem.CARAPACE_VERTE:
+                    icone_surf.fill("green")
+                elif voiture.objet_en_main == GameItem.CARAPACE_ROUGE:
+                    icone_surf.fill("red")
+                elif voiture.objet_en_main == GameItem.CHAMPIGNON:
+                    icone_surf.fill("pink") # Un petit rose pour le champi !
+                else:
+                    icone_surf.fill("white") # Cas par défaut au cas où
+                    
+                # --- Positionnement sur l'écran ---
+                # Joueur 1 : En haut à gauche
+                if idx == 0:
+                    pos_x = self.screen.get_width()/2 - 50
+                    pos_y = 20
+                # Joueur 2 : En haut à droite
+                elif idx == 1:
+                    pos_x = self.screen.get_width()/2 + 50 # 50 = largeur de l'icône + marge
+                    pos_y = 20
+                    
+                # --- Dessin final ---
+                # Un petit fond gris semi-transparent pour faire "boîte d'inventaire"
+                fond_inventaire = pygame.Rect(pos_x - 5, pos_y - 5, 40, 40)
+                pygame.draw.rect(self.screen, (255, 0, 0), fond_inventaire, border_radius=5)
+                
+                # On dessine le carré de couleur par-dessus
+                self.screen.blit(icone_surf, (pos_x, pos_y))
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit, les voitures puis le HUD."""
@@ -390,6 +424,11 @@ class GameView:
         for voiture in model.vehicules:
             surf, rect = voiture.get_rotated_sprite()
             self.screen.blit(surf, rect)
+
+        for item in model.items:
+            surf = item.sprite
+            rect = item.rect 
+            self.screen.blit(surf, rect) 
 
 
         self._draw_hud(model)

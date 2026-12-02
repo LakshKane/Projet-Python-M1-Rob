@@ -1,5 +1,6 @@
 import pygame
 import math
+from model.Item import Item
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT,MAX_SPEED,MAX_REVERSE, TILE_SIZE, ANGLE_BRAQUAGE
 )
@@ -75,6 +76,8 @@ class Car:
         self.duree_boost = 0.0
         
         self.sprite = self.build_sprite()
+
+        self.objet_en_main: Item | None = None 
 
     def __str__(self):
         return self.name

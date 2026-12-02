@@ -31,6 +31,30 @@ class GameState:
     WIN = "Jeu gagné"
 
 
+
+# Gestion des boîtes
+BOX_WIDTH = 30
+BOX_HEIGHT = 30
+
+BOX_SIZE = (BOX_WIDTH, BOX_HEIGHT)
+ITEM_SIZE = (TILE_SIZE //4, TILE_SIZE//4)
+
+class GameItem:
+    BOITE = 'Boite mystère'
+    CHAMPIGNON = "champignon"
+    BANANE = "banane"
+    CARAPACE_ROUGE = "Carapace rouge"
+    CARAPACE_VERTE = "Carapace verte"
+    
+donnees: dict = {
+    GameItem.BOITE : (0, "ramassage"),
+    GameItem.CHAMPIGNON :  (0 , "boost"),
+    GameItem.BANANE : (0 , "stop"), 
+    GameItem.CARAPACE_ROUGE : (MAX_SPEED + 1, "stop"),
+    GameItem.CARAPACE_VERTE : (MAX_SPEED + 1, "stop"),
+}
+
+
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)
 COLOR_TEXT = (240, 240, 240)

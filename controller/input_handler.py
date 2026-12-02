@@ -6,12 +6,14 @@ MAPPING = {
     pygame.K_DOWN:     "decelerate",
     pygame.K_LEFT:   "turn_left",
     pygame.K_RIGHT:  "turn_right",
+    pygame.K_RETURN: "Use item"
 }
 MAPPING_P2 = {
     pygame.K_z: "accelerate",
     pygame.K_s : "decelerate",
     pygame.K_q : "turn_left",
-    pygame.K_d : "turn_right"
+    pygame.K_d : "turn_right",
+    pygame.K_e:  "Use item"
 }
 
  

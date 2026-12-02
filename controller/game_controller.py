@@ -240,6 +240,8 @@ class GameController:
             car.turn_right()
         if player_input['turn_left']:
             car.turn_left()
+        if player_input["Use item"]:
+            self.model.use_item(car)
         else:
             car.rien()
     

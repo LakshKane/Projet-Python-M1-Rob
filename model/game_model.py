@@ -1,8 +1,9 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, NB_BOOST_align, TILE_SIZE
+from constants import GameState, GRID_ROWS, GRID_COLS,donnees, GameItem, NB_BOOST_align, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit, LISTE_CIRCUITS, CHAR_TO_TERRAIN
 from model.road_tile import RoadTile
 from model.modele_voiture import MODELES_VOITURES
+from model.Item import Item
 import pygame 
 
 
@@ -28,6 +29,8 @@ class GameModel:
         self.modeles_voitures = MODELES_VOITURES
         self.choix_voitures: list[int] = [0, 0]  #indice de la voiture choisie par chaque joueur
         self.joueur_qui_choisit: int = 0         #0 = joueur 1, 1 = joueur 2
+
+        self.items: list = []
 
     def commencer_choix_voitures(self) -> None:
         """Remet le menu de choix des voitures au début (c'est le joueur 1 qui choisit)."""
@@ -74,6 +77,7 @@ class GameModel:
 
         self.circuit = Circuit(grid=grille_objets)
         self.spawn_car()
+        self.spawn_item()
 
     def spawn_car(self) -> None:
         """Place tous les joueurs actifs sur leur case de départ."""
@@ -139,6 +143,13 @@ class GameModel:
         voiture.vitesse_dir = 90.0
         voiture.is_drifting = False
 
+    def spawn_item(self) -> None :
+        
+        for emplacement in self.case_item:
+            nouvelle_item = Item(emplacement[0], emplacement[1])
+
+            self.items.append(nouvelle_item)
+
     def turn_complete(self, voiture: Car) -> bool:
         """
         Valide un tour si tous les barrages de checkpoints ont été franchis.
@@ -159,6 +170,46 @@ class GameModel:
 
         return False
 
+    def use_item(self, voiture : Car) -> None :
+        if voiture.objet_en_main == None:
+            return 
+        else:
+            objet = voiture.objet_en_main
+
+            if objet in donnees.keys():
+                #Items à effets immédiats 
+                if objet == GameItem.CHAMPIGNON:
+                    voiture.speed += 2
+
+                else:
+                    #Items à poser/lancer sur la piste
+                    #On calcule la case de la grille où se trouve la voiture
+                    #Je vais le mettre légèrement en avant sinon on se prend instantannément son propre objet
+
+                    col = int((voiture.x+5) // TILE_SIZE)
+                    row = int((voiture.y+5) // TILE_SIZE)
+                
+                    #On instancie un tout nouvel objet sur cette case
+                    nouvel_obstacle = Item(col, row)
+                    nouvel_obstacle.item = objet # On lui donne son identité
+                    nouvel_obstacle.speed = donnees[objet][0]#On donne aussi la vitesse de déplacement de l'item
+                    nouvel_obstacle.angle = voiture.angle
+
+                    if objet == GameItem.BANANE:
+                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite(color="yellow")
+
+                    elif objet == GameItem.CARAPACE_VERTE:
+                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite(color= "green")
+
+                    elif objet == GameItem.CARAPACE_ROUGE:
+                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite()
+
+                    #On va venir faire directement la hitbox ici 
+                    nouvel_obstacle.rect = nouvel_obstacle.sprite.get_rect(center = (nouvel_obstacle.x , nouvel_obstacle.y))
+                    #On le rajoute dans la liste des items
+                    self.items.append(nouvel_obstacle)
+
+            voiture.objet_en_main = None
 
     def update(self) -> None:
         """Met à jour la physique et les collisions des véhicules."""
@@ -247,6 +298,64 @@ class GameModel:
                     voiture.duree_boost = 60.0
             elif tuile_direction.ligne_arrive:
                 self.turn_complete(voiture)
+
+            #Détection collision avec un objet
+            surf_voit, rect_voit = voiture.get_rotated_sprite()
+            mask_voit = pygame.mask.from_surface(surf_voit)
+
+            for boite in self.items[:]:
+
+                if rect_voit.colliderect(boite.rect):
+                    #Par soucis d'optimisation on fait directement venir le sprite et le rectangle de la boite 
+
+                    mask_item = pygame.mask.from_surface(boite.sprite)
+
+                    offset_x = boite.rect.x - rect_voit.x
+                    offset_y = boite.rect.y - rect_voit.y
+
+                    if mask_voit.overlap(mask_item, (offset_x, offset_y)):
+
+                        #On fait le ramassage 
+                        if boite.item is None:
+                            # On tire au sort et on range l'objet dans la poche
+                            boite.handle_item()
+                            voiture.objet_en_main = boite.item
+                            print(f"Objet ramassé : {voiture.objet_en_main}")
+                            
+                            # On supprime la boîte
+                            self.items.remove(boite)
+
+                        # SINON, C'EST UN OBSTACLE ! (Banane, Carapace...)
+                        else:
+                            print(f"Aïe ! Le joueur s'est pris : {boite.item}")
+                            
+                            # On freine violemment la voiture (effet "tête à queue" ou arrêt)
+                            voiture.speed = 0.0  # Arrêt net, ou vous pouvez faire voiture.speed *= 0.2
+                            
+                            # La carapace/banane explose au contact du joueur
+                            self.items.remove(boite)
+
+        for objet in self.items[:]:
+            
+            if objet.speed > 0:
+                # 1. Le Modèle mémorise la position
+                x0, y0 = objet.x, objet.y
+                
+                # 2. L'objet avance
+                objet.update_position()
+                
+                # 3. Le Modèle vérifie la carte
+                tuile = self.circuit.get_tile_at_pixel(objet.x, objet.y)
+                
+                if tuile is None or tuile.est_un_mur:
+                    
+                    # Le Modèle détruit la carapace rouge
+                    if objet.item == GameItem.CARAPACE_ROUGE:
+                        self.liste_items.remove(objet)
+                        
+                    # Le Modèle ordonne à la carapace verte de rebondir
+                    elif objet.item == GameItem.CARAPACE_VERTE:
+                        objet.rebondir(x0, y0)
 
                 
 
