@@ -194,6 +194,10 @@ class GameController:
             circuit += f"{2}"
             self.lancer_circuit(circuit)
 
+        elif key == pygame.K_3:
+            circuit += f"{3}"
+            self.lancer_circuit(circuit)
+
         elif key == pygame.K_ESCAPE:
             self.model.commencer_choix_voitures()
             self.model.state = GameState.SELECT_VOITURE

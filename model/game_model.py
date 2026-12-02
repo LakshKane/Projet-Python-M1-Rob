@@ -96,7 +96,7 @@ class GameModel:
         #Création du deuxième joueur
         if self.nb_player == 2:
             if len(self.case_depart) >1:
-                joueur2 = Car(*self.case_depart[1], color=modele2.couleur, modele=modele2)
+                joueur2 = Car(*self.case_depart[NB_BOOST_align], color=modele2.couleur, modele=modele2)
             elif self.case_depart:
                 base_col, base_row = self.case_depart[0]
                 joueur2 = Car(base_col + 1, base_row, color=modele2.couleur, modele=modele2)

@@ -2,15 +2,15 @@ WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
 FPS = 60
 
-TILE_SIZE = 64
-GRID_COLS = 16
-GRID_ROWS = 12
+TILE_SIZE = 32
+GRID_COLS = 32
+GRID_ROWS = 24
 
 
 HUD_size = (260 , 46) #taille de l'hud
 
 
-NB_BOOST_align = 2 #largeur du circuit 
+NB_BOOST_align = 4 #largeur du circuit 
 
 CAR_ACCELERATION = 1.5
 CAR_WIDTH = 15

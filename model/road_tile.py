@@ -53,6 +53,10 @@ class RoadTile:
 
             if self.terrain_type in {5, 6}:#utile pour la création de la win
                 self.ligne_arrive = True 
+        elif self.terrain_type == 12:
+            self.adhérence = 0.96
+            self.seuil_derapage = 10.
+            self.friction_derapage = 0.02
 
         elif self.terrain_type == 3:
             self.seuil_derapage = 8.
@@ -110,12 +114,12 @@ class RoadTile:
         #barrière
         if self.terrain_type == 1:
             surface.fill((160, 160, 160))#gris
-            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 3)
+            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
 
         #asphalte
         if self.terrain_type == 2:
             surface.fill((80, 80, 90))
-            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
+            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 1)
 
         #terre
         if self.terrain_type == 3:
@@ -125,18 +129,34 @@ class RoadTile:
         if self.terrain_type == 4:
             surface.fill((170, 210, 230))#Bleu clair
 
-        if self.terrain_type == 5:
-            surface.fill((255, 0, 0))#Rouge
-            pygame.draw.rect(surface, (0, 0, 0), surface.get_rect(), 3)
+        #Départ
+        if self.terrain_type in {5,6}:
+            surface.fill((240,240,240))
 
-        if self.terrain_type == 6:
+            pygame.draw.polygon(surface, (0,0,10), [(0, 0), (8, 0), (0, 8)])
+            pygame.draw.polygon(surface, (10,0,0), [(16, 0), (24, 0), (0, 24), (0, 16)])
+            pygame.draw.polygon(surface, (0,10,0), [(32, 0), (32, 8), (8, 32), (0, 32)])
+            pygame.draw.polygon(surface, (0,0,10), [(32, 16), (32, 24), (24, 32), (16, 32)])
 
-            surface.fill((0, 0, 255))#Bleu
-            pygame.draw.rect(surface, (0, 0, 0), surface.get_rect(), 3)        
 
+        #Case item
         if self.terrain_type == 7:
             surface.fill((80, 80, 90))
             pygame.draw.rect(surface, (255,255,255), surface.get_rect(), 1)
+
+        #Vibreur 
+        if self.terrain_type == 12:
+            surface.fill((245, 245, 245))  # Fond blanc cassé
+            rouge = (220, 35, 35)
+
+            #pour faire l'effet rayée 
+            pygame.draw.polygon(surface, rouge, [(0, 0), (8, 0), (0, 8)])
+            pygame.draw.polygon(surface, rouge, [(16, 0), (24, 0), (0, 24), (0, 16)])
+            pygame.draw.polygon(surface, rouge, [(32, 0), (32, 8), (8, 32), (0, 32)])
+            pygame.draw.polygon(surface, rouge, [(32, 16), (32, 24), (24, 32), (16, 32)])
+
+            # Fin contour gris foncé pour donner du relief
+            pygame.draw.rect(surface, (60, 60, 60), (0, 0, 32, 32), 1)
 
 #Pour les checkpoints je considère que c'est comme l'asphalte et que 
         if self.est_un_boost:
@@ -148,6 +168,8 @@ class RoadTile:
         self.sprite = surface
         return self.sprite
 
+
+#LEGENDE A LIRE ATTENTIVEMENT POUR FAIRE UN NOUVEAU CIRCUIT 
 """
 0 : Herbe (L'extérieur du circuit)
 
@@ -159,11 +181,13 @@ class RoadTile:
 
 4 : Glace (Friction quasi nulle, glisse extrême)
 
-5: Départ du joueur 1
+5 : Départ du joueur 1
 
-6: Départ du joueur 2 
+6 : Départ du joueur 2
 
-7: Case item (que l'on va rajouter après) 
+7 : Case item (que l'on va rajouter après)
 
-8,9,10,11: sont des checkpoints et des boosts(chacun ayant sont orientations) ; 8 = Droite, 9 = Haut, 10 = Gauche, 11 = Bas
+8, 9, A (10), B (11) : Checkpoints et boosts (chacun ayant son orientation) ; 8 = Droite, 9 = Haut, A = Gauche, B = Bas
+
+V (12) : Vibreur (bordure de virage)
 """
