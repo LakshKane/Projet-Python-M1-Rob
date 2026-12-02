@@ -130,27 +130,6 @@ class RoadTile:
                     random.randint(0,tile_size)
                 )
                 pygame.draw.circle(surface, (120,50,20), center, 2)
-                """            
-                center = pygame.Vector2(
-                rd.randint(100, max(101, WINDOW_WIDTH - 100)),
-                rd.randint(80, max(81, WINDOW_HEIGHT // 2)),
-            )
-            hue = rd.randint(0, 359)
-
-            for _ in range(80):
-                speed = pygame.Vector2(rd.uniform(1, 6), 0).rotate(rd.uniform(0, 360))
-                self.particules.append([center.copy(), speed, 100, hue])
-
-        for p in self.particules:
-            p[0] += p[1]       # Déplacement
-            p[1].y += 0.08     # Gravité
-            p[2] -= 1          # Diminution de la durée de vie / luminosité
-
-            color = pygame.Color(0)
-            color.hsva = (p[3], 100, max(0, p[2]), 100)
-            pygame.draw.circle(self.screen, color, p[0], 2)
-
-        self.particules = [p for p in self.particules if p[2] > 0]"""
 
 
         #glace
