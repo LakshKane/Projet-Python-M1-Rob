@@ -1,4 +1,5 @@
 import pygame
+import random 
 from constants import TILE_SIZE
 
 
@@ -103,7 +104,6 @@ class RoadTile:
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
-
         
         surface = pygame.Surface((tile_size, tile_size))
 
@@ -124,6 +124,34 @@ class RoadTile:
         #terre
         if self.terrain_type == 3:
             surface.fill((150, 70, 20)) #Marron
+            for _ in range(50):
+                center = pygame.Vector2(
+                    random.randint(0, tile_size),
+                    random.randint(0,tile_size)
+                )
+                pygame.draw.circle(surface, (120,50,20), center, 2)
+                """            
+                center = pygame.Vector2(
+                rd.randint(100, max(101, WINDOW_WIDTH - 100)),
+                rd.randint(80, max(81, WINDOW_HEIGHT // 2)),
+            )
+            hue = rd.randint(0, 359)
+
+            for _ in range(80):
+                speed = pygame.Vector2(rd.uniform(1, 6), 0).rotate(rd.uniform(0, 360))
+                self.particules.append([center.copy(), speed, 100, hue])
+
+        for p in self.particules:
+            p[0] += p[1]       # Déplacement
+            p[1].y += 0.08     # Gravité
+            p[2] -= 1          # Diminution de la durée de vie / luminosité
+
+            color = pygame.Color(0)
+            color.hsva = (p[3], 100, max(0, p[2]), 100)
+            pygame.draw.circle(self.screen, color, p[0], 2)
+
+        self.particules = [p for p in self.particules if p[2] > 0]"""
+
 
         #glace
         if self.terrain_type == 4:
