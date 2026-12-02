@@ -1,4 +1,4 @@
-from constants import GameState, GRID_ROWS, GRID_COLS,donnees, GameItem, NB_BOOST_align, TILE_SIZE
+from constants import GameState, GRID_ROWS, GRID_COLS,donnees, GameItem,CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit, LISTE_CIRCUITS, CHAR_TO_TERRAIN
 from model.road_tile import RoadTile
@@ -32,7 +32,8 @@ class GameModel:
         self.choix_voitures: list[int] = [0, 0]  #indice de la voiture choisie par chaque joueur
         self.joueur_qui_choisit: int = 0         #0 = joueur 1, 1 = joueur 2
 
-        self.items: list = []
+        self.boites_en_recharge: list[Item] = []
+        self.items: list[Item] = []
 
     def commencer_choix_voitures(self) -> None:
         """Remet le menu de choix des voitures au début (c'est le joueur 1 qui choisit)."""
@@ -123,12 +124,12 @@ class GameModel:
                 col, row = voiture.checkpoint_valide[-1]
 
             #Sinon, case de départ attribuée au joueur
-        elif player_idx < len(self.case_depart):
-                col, row = self.case_depart[player_idx]
+        elif player_idx < len(self.cord_depart):
+                col, row = self.cord_depart[player_idx]
 
             #Sinon, décalage à côté de la première case de départ disponible
-        elif self.case_depart:
-                base_col, base_row = self.case_depart[0]
+        elif self.cord_depart:
+                base_col, base_row = self.cord_depart[0]
                 col, row = base_col + player_idx, base_row
 
             #Position de secours par défaut
@@ -145,11 +146,12 @@ class GameModel:
         voiture.vitesse_dir = 90.0
         voiture.is_drifting = False
 
-    def spawn_item(self) -> None :
-        
+    def spawn_item(self) -> None:
+        self.items = []
+        self.boites_en_recharge = []
+
         for emplacement in self.case_item:
             nouvelle_item = Item(emplacement[0], emplacement[1])
-
             self.items.append(nouvelle_item)
 
     def turn_complete(self, voiture: Car) -> bool:
@@ -181,15 +183,15 @@ class GameModel:
             if objet in donnees.keys():
                 #Items à effets immédiats 
                 if objet == GameItem.CHAMPIGNON:
-                    voiture.speed += 2
+                    voiture.duree_boost = 60
 
                 else:
                     #Items à poser/lancer sur la piste
                     #On calcule la case de la grille où se trouve la voiture
                     #Je vais le mettre légèrement en avant sinon on se prend instantannément son propre objet
 
-                    col = int((voiture.x+5) // TILE_SIZE)
-                    row = int((voiture.y+5) // TILE_SIZE)
+                    col = int((voiture.x+CAR_WIDTH) // TILE_SIZE)
+                    row = int((voiture.y+CAR_HEIGHT) // TILE_SIZE)
                 
                     #On instancie un tout nouvel objet sur cette case
                     nouvel_obstacle = Item(col, row)
@@ -306,36 +308,31 @@ class GameModel:
             mask_voit = pygame.mask.from_surface(surf_voit)
 
             for boite in self.items[:]:
+                # Si c'est une boîte en cours de réapparition, on décrémente et on passe
+                        if boite.item is None and boite.time_respawn > 0:
+                            boite.time_respawn -= 1
+                            continue
 
-                if rect_voit.colliderect(boite.rect):
-                    #Par soucis d'optimisation on fait directement venir le sprite et le rectangle de la boite 
+                        if rect_voit.colliderect(boite.rect):
+                            mask_item = pygame.mask.from_surface(boite.sprite)
+                            offset_x = boite.rect.x - rect_voit.x
+                            offset_y = boite.rect.y - rect_voit.y
 
-                    mask_item = pygame.mask.from_surface(boite.sprite)
+                            if mask_voit.overlap(mask_item, (offset_x, offset_y)):
 
-                    offset_x = boite.rect.x - rect_voit.x
-                    offset_y = boite.rect.y - rect_voit.y
+                                if boite.item is None:
+                                    boite.time_respawn = 180
+                                    boite.handle_item()
+                                    voiture.objet_en_main = boite.item
+                                    boite.item = None  # La boîte redevient une caisse mystère pour sa réapparition
 
-                    if mask_voit.overlap(mask_item, (offset_x, offset_y)):
-
-                        #On fait le ramassage 
-                        if boite.item is None:
-                            # On tire au sort et on range l'objet dans la poche
-                            boite.handle_item()
-                            voiture.objet_en_main = boite.item
-                            print(f"Objet ramassé : {voiture.objet_en_main}")
-                            
-                            # On supprime la boîte
-                            self.items.remove(boite)
-
-                        # SINON, C'EST UN OBSTACLE ! (Banane, Carapace...)
-                        else:
-                            print(f"Aïe ! Le joueur s'est pris : {boite.item}")
-                            
-                            # On freine violemment la voiture (effet "tête à queue" ou arrêt)
-                            voiture.speed = 0.0  # Arrêt net, ou vous pouvez faire voiture.speed *= 0.2
-                            
-                            # La carapace/banane explose au contact du joueur
-                            self.items.remove(boite)
+                                    #Gestion de la disparition et de la réaparrition des boites 
+                                    boite.time_respawn = 180  # 3 secondes à 60 FPS
+                                    self.boites_en_recharge.append(boite)
+                                    self.items.remove(boite)
+                                else:
+                                    voiture.duree_blocage = 20 #On va venir se figer pendant 20 frames soit 0.3 secondes 
+                                    self.items.remove(boite)
 
         for objet in self.items[:]:
             
@@ -353,14 +350,21 @@ class GameModel:
                     
                     # Le Modèle détruit la carapace rouge
                     if objet.item == GameItem.CARAPACE_ROUGE:
-                        self.liste_items.remove(objet)
+                        self.items.remove(objet)
                         
                     # Le Modèle ordonne à la carapace verte de rebondir
                     elif objet.item == GameItem.CARAPACE_VERTE:
                         objet.rebondir(x0, y0)
+                        if objet.nb_rebond >=4:
+                            self.items.remove(objet)
 
                 
-
+        # Réapparition des boîtes ramassées
+        for boite in self.boites_en_recharge[:]:
+            boite.time_respawn -= 1
+            if boite.time_respawn <= 0:
+                self.boites_en_recharge.remove(boite)
+                self.items.append(boite)
 
 
 

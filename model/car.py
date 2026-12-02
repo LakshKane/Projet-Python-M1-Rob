@@ -72,8 +72,9 @@ class Car:
         self.vitesse_dir: float = 0.0
         self.is_drifting: bool = False
 
-        #Gestion Boost
+        #Gestion Boost et de blocage
         self.duree_boost = 0.0
+        self.duree_blocage = .0
         
         self.sprite = self.build_sprite()
 
@@ -86,6 +87,7 @@ class Car:
         return str(self)
 
     def accelerate(self) -> None:
+
         # Changement de type d'acceleration d'un mode linéaire (avant) à un  mode logarithmique, plus naturelle
         # L'accélération dépend du modèle de voiture choisi dans le menu
         if self.speed < 0:
@@ -101,6 +103,8 @@ class Car:
         else:
             self.speed = MAX_SPEED*1.5
             self.duree_boost -= 1.0
+
+
 
     def decelerate(self) -> None:
         self.speed -= 1.0 # en reverse la voiture est plus lente
@@ -122,6 +126,12 @@ class Car:
     
         """
         #on va chercher à ce que la voiture puisse tourner aussi à la verticale en fonction de la valeur de l'angle
+
+
+        #Blocage si on se prend un item 
+        if self.duree_blocage > 0:
+            self.speed = 0 
+            self.duree_blocage -= 1
 
         #direction roues
         rad_volant = math.radians(self.angle_volant)

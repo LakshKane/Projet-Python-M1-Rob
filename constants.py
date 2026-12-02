@@ -38,7 +38,7 @@ BOX_WIDTH = 30
 BOX_HEIGHT = 30
 
 BOX_SIZE = (BOX_WIDTH, BOX_HEIGHT)
-ITEM_SIZE = (TILE_SIZE //4, TILE_SIZE//4)
+ITEM_SIZE = (TILE_SIZE //3, TILE_SIZE//3)
 
 class GameItem:
     BOITE = 'Boite mystère'
@@ -51,8 +51,8 @@ donnees: dict = {
     GameItem.BOITE : (0, "ramassage"),
     GameItem.CHAMPIGNON :  (0 , "boost"),
     GameItem.BANANE : (0 , "stop"), 
-    GameItem.CARAPACE_ROUGE : (MAX_SPEED + 1, "stop"),
-    GameItem.CARAPACE_VERTE : (MAX_SPEED + 1, "stop"),
+    GameItem.CARAPACE_ROUGE : (MAX_SPEED + 2, "stop"),
+    GameItem.CARAPACE_VERTE : (MAX_SPEED + 2, "stop"),
 }
 
 

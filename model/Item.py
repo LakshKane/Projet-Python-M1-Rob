@@ -18,6 +18,8 @@ class Item:
         self.item: str | None = None 
         self.rect: pygame.Rect = None 
         self.sprite = self.build_box_sprite()
+        self.time_respawn = 0
+        self.nb_rebond = 0
 
 
     def handle_item(self):
@@ -40,16 +42,15 @@ class Item:
         #Obliger de faire cette ligne sinon la hitbox ne va pas bouger également
         self.rect.center = (self.x , self.y)
 
-
-
     def rebondir(self, x_prec: float, y_prec: float) -> None:
         """Fait rebondir l'objet en le ramenant à sa position précédente et en inversant son angle."""
         # On annule le mouvement qui a causé l'impact
         self.x = x_prec
         self.y = y_prec
+        self.nb_rebond+=1
         
         # On inverse la direction
-        self.angle = (self.angle + 180) % 360
+        self.angle = (self.angle + 90) % 360
         
         # On met à jour la hitbox
         self.rect.center = (self.x, self.y)
