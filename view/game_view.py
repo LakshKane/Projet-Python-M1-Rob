@@ -394,18 +394,25 @@ class GameView:
                     
                 # --- Positionnement sur l'écran ---
                 # Joueur 1 : En haut à gauche
-                if idx == 0:
-                    pos_x = self.screen.get_width()/2 - 50
+                if len(model.vehicules) == 1:
+                    pos_x = self.screen.get_width()- 50
                     pos_y = 20
-                # Joueur 2 : En haut à droite
-                elif idx == 1:
-                    pos_x = self.screen.get_width()/2 + 50 # 50 = largeur de l'icône + marge
-                    pos_y = 20
+                else:
+                    if idx == 0:
+                        pos_x = self.screen.get_width()/2 - 50
+                        pos_y = 20
+                    # Joueur 2 : En haut à droite
+                    elif idx == 1:
+                        pos_x = self.screen.get_width()/2 + 50 # 50 = largeur de l'icône + marge
+                        pos_y = 20
                     
                 # --- Dessin final ---
                 # Un petit fond gris semi-transparent pour faire "boîte d'inventaire"
                 fond_inventaire = pygame.Rect(pos_x - 5, pos_y - 5, 40, 40)
-                pygame.draw.rect(self.screen, (255, 0, 0), fond_inventaire, border_radius=5)
+                if model.vehicules.index(voiture) == 0:
+                    pygame.draw.rect(self.screen, (255, 0, 0), fond_inventaire, border_radius=5)
+                else:
+                    pygame.draw.rect(self.screen, (0, 0, 255), fond_inventaire, border_radius=5)
                 
                 # On dessine le carré de couleur par-dessus
                 self.screen.blit(icone_surf, (pos_x, pos_y))
