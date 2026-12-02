@@ -1,6 +1,5 @@
 from constants import CAR_ACCELERATION, ANGLE_BRAQUAGE
 
-
 class ModeleVoiture:
     """
     Caractéristiques d'un modèle de voiture que le joueur choisit dans le menu.

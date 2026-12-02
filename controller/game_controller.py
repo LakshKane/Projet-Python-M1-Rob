@@ -8,7 +8,7 @@ from model.game_model import GameModel
 from view.game_view import GameView
 from controller.input_handler import InputHandler
 from model.circuit import (
-    Circuit, grille_circuit1,grille_cicuit_asphalte, LISTE_CIRCUITS
+    Circuit, LISTE_CIRCUITS
 )
 
 
@@ -121,10 +121,11 @@ class GameController:
             else:
                 self.model.state = GameState.SELECT_PLAYER
 
-    def lancer_circuit(self, indice: int) -> None:
+    def lancer_circuit(self, circuit: str) -> None:
         """Charge le circuit numéro indice de LISTE_CIRCUITS et lance la course."""
-        nom, grille = LISTE_CIRCUITS[indice]
+        grille = LISTE_CIRCUITS[circuit]["grille"]
         self.grille_actuelle = grille
+        self.model.nb_turn = LISTE_CIRCUITS[circuit]['nb_tours']
         self.model.load_circuit(grille)
         self.model.state = GameState.RACING
 
@@ -183,12 +184,15 @@ class GameController:
     
     Toute autre touche est ignorée.
         """
+        circuit = "circuit_"
 
         if key == pygame.K_1:
-            self.lancer_circuit(0)
+            circuit += f"{1}"
+            self.lancer_circuit(circuit)
 
         elif key == pygame.K_2:
-            self.lancer_circuit(1)
+            circuit += f"{2}"
+            self.lancer_circuit(circuit)
 
         elif key == pygame.K_ESCAPE:
             self.model.commencer_choix_voitures()

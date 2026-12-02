@@ -1,6 +1,6 @@
 from constants import GameState, GRID_ROWS, GRID_COLS, NB_BOOST_align, TILE_SIZE
 from model.car import Car
-from model.circuit import Circuit
+from model.circuit import Circuit, LISTE_CIRCUITS, CHAR_TO_TERRAIN
 from model.road_tile import RoadTile
 from model.modele_voiture import MODELES_VOITURES
 import pygame 
@@ -54,7 +54,11 @@ class GameModel:
 
         for row_idx, ligne in enumerate(plan_circuit):
             ligne_tuiles = []
-            for col_idx, type_terrain in enumerate(ligne):
+            for col_idx, symbole in enumerate(ligne):
+
+                #C'est ICI QUE LE PASSAGE AU STRING PREND TOUT SON SENS
+                type_terrain = CHAR_TO_TERRAIN[symbole]
+
                 tuile = RoadTile(col=col_idx, row=row_idx, terrain_type=type_terrain)
 
                 if type_terrain in {5, 6}:

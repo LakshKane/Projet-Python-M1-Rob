@@ -142,7 +142,7 @@ class GameView:
     def _draw_menu(self, model: GameModel) -> None:
         """Dessine le menu principal."""
         self.screen.blit(self.fond_menu, (0, 0))
-        self.dessiner_titre("COURSE 2D", 170)
+        self.dessiner_titre("ULTIMATE RACING GAME", 170)
         self.dessiner_sous_titre("Jeu de course à 1 ou 2 joueurs", 235, (190, 190, 220))
 
         #Deux voitures décoratives de chaque côté du titre
@@ -260,7 +260,8 @@ class GameView:
 
         #Un bouton par circuit, puis le bouton retour
         options = []
-        for i, (nom, grille) in enumerate(LISTE_CIRCUITS):
+        for i, circuit in enumerate(LISTE_CIRCUITS.values()):
+            nom = circuit["name"]
             options.append((nom, str(i + 1)))
         options.append(("Retour", "Echap"))
         self.dessiner_liste_boutons(options, 300)
