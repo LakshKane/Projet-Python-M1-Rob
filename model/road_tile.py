@@ -133,11 +133,10 @@ class RoadTile:
         if self.terrain_type in {5,6}:
             surface.fill((240,240,240))
 
-            pygame.draw.polygon(surface, (0,0,10), [(0, 0), (8, 0), (0, 8)])
-            pygame.draw.polygon(surface, (10,0,0), [(16, 0), (24, 0), (0, 24), (0, 16)])
-            pygame.draw.polygon(surface, (0,10,0), [(32, 0), (32, 8), (8, 32), (0, 32)])
-            pygame.draw.polygon(surface, (0,0,10), [(32, 16), (32, 24), (24, 32), (16, 32)])
-
+            rectangle_black = pygame.Rect(tile_size//2, tile_size//2, tile_size//2, tile_size//2)
+            rectangle_black2 = pygame.Rect(0, 0, tile_size//2, tile_size//2)
+            pygame.draw.rect(surface, (10,10,10), rectangle_black)
+            pygame.draw.rect(surface, (10,10,10), rectangle_black2)
 
         #Case item
         if self.terrain_type == 7:

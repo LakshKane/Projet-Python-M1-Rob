@@ -59,7 +59,7 @@ list_circuit = '''
         "circuit_1" : 
             {
                 "name" : "circuit asphalte",
-                "nb_tours" : 3,
+                "nb_tours" : 8,
                 "nb_boost_align" : 5,
                 "cord_depart": [
                     [15, 5],
