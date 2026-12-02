@@ -126,6 +126,10 @@ class GameController:
         grille = LISTE_CIRCUITS[circuit]["grille"]
         self.grille_actuelle = grille
         self.model.nb_turn = LISTE_CIRCUITS[circuit]['nb_tours']
+        #Ce sera utile pour la distance que l'on calcule dans update
+        self.model.NB_BOOST_align = LISTE_CIRCUITS[circuit]['nb_boost_align']
+        self.model.cord_depart = LISTE_CIRCUITS[circuit]['cord_depart']
+
         self.model.load_circuit(grille)
         self.model.state = GameState.RACING
 

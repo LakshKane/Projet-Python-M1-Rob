@@ -10,6 +10,7 @@ GRID_ROWS = 24
 HUD_size = (260 , 46) #taille de l'hud
 
 
+
 NB_BOOST_align = 4 #largeur du circuit 
 
 CAR_ACCELERATION = 1.5
