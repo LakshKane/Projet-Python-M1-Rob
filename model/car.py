@@ -71,6 +71,9 @@ class Car:
         self.vitesse_dir: float = 0.0
         self.is_drifting: bool = False
 
+        #Gestion Boost
+        self.duree_boost = 0.0
+        
         self.sprite = self.build_sprite()
 
     def __str__(self):
@@ -88,8 +91,13 @@ class Car:
             multiplicateur = 1.0 - (self.speed / MAX_SPEED)
             self.speed += self.modele.acceleration * multiplicateur
 
-        if self.speed >= MAX_SPEED:
-            self.speed = MAX_SPEED
+        if self.duree_boost <= 0:
+            if self.speed >= MAX_SPEED:
+                self.speed = MAX_SPEED
+            self.duree_boost = 0.0
+        else:
+            self.speed = MAX_SPEED*1.5
+            self.duree_boost -= 1.0
 
     def decelerate(self) -> None:
         self.speed -= 1.0 # en reverse la voiture est plus lente

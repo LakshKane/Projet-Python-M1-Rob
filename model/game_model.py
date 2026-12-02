@@ -244,7 +244,7 @@ class GameModel:
                 )
                 if not deja_pris:
                     voiture.checkpoint_valide.append(pos)
-
+                    voiture.duree_boost = 60.0
             elif tuile_direction.ligne_arrive:
                 self.turn_complete(voiture)
 
