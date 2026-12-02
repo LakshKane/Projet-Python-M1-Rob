@@ -1,4 +1,4 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, NB_BOOST_align, TILE_SIZE
+from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit, LISTE_CIRCUITS, CHAR_TO_TERRAIN
 from model.road_tile import RoadTile
@@ -16,6 +16,8 @@ class GameModel:
         # Gestion du nombre de joueurs, des cases départ et des items
         self.nb_player: int = 1
         self.case_depart: list[tuple[int, int]] = []
+        self.cord_depart: list[list[int]] = []
+        self.NB_BOOST_align : int = 2
         self.case_item: list[tuple[int, int]] = []
         self.vehicules: list[Car] = []
 
@@ -45,12 +47,13 @@ class GameModel:
             return False
         return True
 
-    def load_circuit(self, plan_circuit: list[list[int]]) -> None:
+    def load_circuit(self, plan_circuit: list[str]) -> None:
         """Construit la grille de tuiles et repère les cases départ et items."""
         grille_objets = []
         self.case_depart = []
         self.case_item = []
         self.checkpoint = []
+
 
         for row_idx, ligne in enumerate(plan_circuit):
             ligne_tuiles = []
@@ -60,10 +63,9 @@ class GameModel:
                 type_terrain = CHAR_TO_TERRAIN[symbole]
 
                 tuile = RoadTile(col=col_idx, row=row_idx, terrain_type=type_terrain)
-
                 if type_terrain in {5, 6}:
                     self.case_depart.append((col_idx, row_idx))
-                elif type_terrain == 7:
+                if type_terrain == 7:
                     self.case_item.append((col_idx, row_idx))
                 elif type_terrain in {8, 9, 10, 11}:
                     self.checkpoint.append((col_idx, row_idx))
@@ -88,7 +90,7 @@ class GameModel:
         if not self.case_depart:
             joueur1 = Car(7, 1, color=modele1.couleur, modele=modele1)
         else: 
-            joueur1 = Car(*self.case_depart[0], color=modele1.couleur, modele=modele1)
+            joueur1 = Car(*self.cord_depart[0], color=modele1.couleur, modele=modele1)
         joueur1.nb_turn = self.nb_turn
         joueur1.checkpoint_valide = []
         self.vehicules.append(joueur1)
@@ -96,7 +98,7 @@ class GameModel:
         #Création du deuxième joueur
         if self.nb_player == 2:
             if len(self.case_depart) >1:
-                joueur2 = Car(*self.case_depart[NB_BOOST_align], color=modele2.couleur, modele=modele2)
+                joueur2 = Car(*self.cord_depart[1], color=modele2.couleur, modele=modele2)
             elif self.case_depart:
                 base_col, base_row = self.case_depart[0]
                 joueur2 = Car(base_col + 1, base_row, color=modele2.couleur, modele=modele2)
@@ -146,7 +148,7 @@ class GameModel:
             True si le véhicule vient de terminer la course (nb_turn <= 0), False sinon. On met <= pour que toutes les possiboilités soient prises
             en compte 
         """
-        nb_checkpoints_requis = len(self.checkpoint) // NB_BOOST_align #On fait ça pour éviter que l'on doit passer par absolument TOUT les checkpoints
+        nb_checkpoints_requis = len(self.checkpoint) // self.NB_BOOST_align #On fait ça pour éviter que l'on doit passer par absolument TOUT les checkpoints
 
         if len(voiture.checkpoint_valide) >= nb_checkpoints_requis:
             voiture.nb_turn -= 1
@@ -239,7 +241,7 @@ class GameModel:
                 #L'idée est de faire la distance entre le point de la tuile et le point du dernier checkpoint validé et si ce point est égale ou plus grand que la largeur
                 #de notre circuit alors notre notre variable deja_pris devient False  
                 deja_pris = any(
-                    abs(pos[0] - c) + abs(pos[1] - r) <= NB_BOOST_align
+                    abs(pos[0] - c) + abs(pos[1] - r) <= self.NB_BOOST_align
                     for (c, r) in voiture.checkpoint_valide
                 )
                 if not deja_pris:
