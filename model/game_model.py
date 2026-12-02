@@ -208,6 +208,9 @@ class GameModel:
                     elif objet == GameItem.CARAPACE_ROUGE:
                         nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite()
 
+                    elif objet == GameItem.CHAMPIGNON:
+                        voiture.duree_boost = 60.0
+
                     #On va venir faire directement la hitbox ici 
                     nouvel_obstacle.rect = nouvel_obstacle.sprite.get_rect(center = (nouvel_obstacle.x , nouvel_obstacle.y))
                     #On le rajoute dans la liste des items
