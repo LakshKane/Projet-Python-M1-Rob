@@ -75,6 +75,7 @@ class Car:
         #Gestion Boost et de blocage
         self.duree_boost = 0.0
         self.duree_blocage = .0
+        self.reset: bool = False
         
         self.sprite = self.build_sprite()
 
@@ -130,9 +131,14 @@ class Car:
 
         #Blocage si on se prend un item 
         if self.duree_blocage > 0:
+            if not self.reset:
+                self.angle +=18
+
             self.speed = 0 
-            self.angle +=18
             self.duree_blocage -= 1
+        else:
+            self.reset = False
+
 
         #direction roues
         rad_volant = math.radians(self.angle_volant)

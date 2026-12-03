@@ -140,11 +140,29 @@ class GameModel:
         else:
                 col, row = 7 + player_idx, 3
 
-        #Ensuite, on reset toutes les physiques pour éviter de continuer d'avancer en tombant 
+        #Ensuite, on reset toutes les physiques pour éviter de continuer d'avancer en tombant
+        tuile = self.circuit.get_tile(col, row)
+        self.reset(voiture, col , row, tuile ) 
+
+    def reset(self, voiture : Car, col, row, tuile : RoadTile )-> None:
+        """Fonction qui permet de reset la voiture lorsque l'on sort de la piste"""
         voiture.x = col * TILE_SIZE + TILE_SIZE // 2
         voiture.y = row * TILE_SIZE + TILE_SIZE // 2
+
+        voiture.reset = True
+
+        voiture.duree_blocage = 20
+        tuile = tuile.terrain_type
+        
+        if tuile == 8:
+            voiture.angle = 90.0
+        elif tuile == 9:
+            voiture.angle = 0.
+        elif tuile == 10:
+            voiture.angle = 270.
+        elif tuile == 11:
+            voiture.angle = 180.
         voiture.speed = 0.0
-        voiture.angle = 90.0
         voiture.angle_volant = 0.0
         voiture.vit_rot = 0.0
         voiture.vitesse_dir = 90.0
