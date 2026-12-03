@@ -216,11 +216,11 @@ class GameModel:
                     #On calcule la case de la grille où se trouve la voiture
                     #Je vais le mettre légèrement en avant sinon on se prend instantannément son propre objet
                     rad = math.radians(voiture.angle)
-                    dir_x = math.cos(rad)
-                    dir_y = -math.sin(rad)  # Mets -math.sin(rad) si tu utilises -sin dans Car.update_position()
+                    dir_x = math.sin(rad)
+                    dir_y = -math.cos(rad)  # Mets -math.sin(rad) si tu utilises -sin dans Car.update_position()
 
                     # Distance suffisante pour apparaître hors de la hitbox de la voiture
-                    distance = max(CAR_WIDTH, CAR_HEIGHT) + 2
+                    distance = max(CAR_WIDTH, CAR_HEIGHT)
                     if objet == GameItem.BANANE:
 
                         spawn_x = voiture.x - dir_x * distance
@@ -239,7 +239,7 @@ class GameModel:
                         color = None 
         
 
-                    nouvel_obstacle = Item(int(spawn_x // TILE_SIZE), int(spawn_y // TILE_SIZE))
+                    nouvel_obstacle = Item(spawn_x, spawn_y)
                     nouvel_obstacle.x = spawn_x
                     nouvel_obstacle.y = spawn_y
                     nouvel_obstacle.item = objet
