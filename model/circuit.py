@@ -1,7 +1,6 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
-import pygame
-import math 
+
 
 class Circuit:
 

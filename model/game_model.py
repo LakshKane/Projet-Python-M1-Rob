@@ -5,7 +5,7 @@ from model.road_tile import RoadTile
 from model.modele_voiture import MODELES_VOITURES
 from model.Item import Item
 import pygame 
-
+import math 
 
 class GameModel:
     """Gère l'état du jeu, le circuit chargé et les véhicules en course."""
@@ -185,6 +185,7 @@ class GameModel:
         if voiture.objet_en_main == None:
             return 
         else:
+            
             objet = voiture.objet_en_main
 
             if objet in donnees.keys():
@@ -196,27 +197,43 @@ class GameModel:
                     #Items à poser/lancer sur la piste
                     #On calcule la case de la grille où se trouve la voiture
                     #Je vais le mettre légèrement en avant sinon on se prend instantannément son propre objet
+                    rad = math.radians(voiture.angle)
+                    dir_x = math.cos(rad)
+                    dir_y = -math.sin(rad)  # Mets -math.sin(rad) si tu utilises -sin dans Car.update_position()
 
-                    col = int((voiture.x+CAR_WIDTH) // TILE_SIZE)
-                    row = int((voiture.y+CAR_HEIGHT) // TILE_SIZE)
-                
-                    #On instancie un tout nouvel objet sur cette case
-                    nouvel_obstacle = Item(col, row)
-                    nouvel_obstacle.item = objet # On lui donne son identité
-                    nouvel_obstacle.speed = donnees[objet][0]#On donne aussi la vitesse de déplacement de l'item
-                    nouvel_obstacle.angle = voiture.angle
-
+                    # Distance suffisante pour apparaître hors de la hitbox de la voiture
+                    distance = max(CAR_WIDTH, CAR_HEIGHT) + 2
                     if objet == GameItem.BANANE:
-                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite(color="yellow")
+
+                        spawn_x = voiture.x - dir_x * distance
+                        spawn_y = voiture.y - dir_y * distance
+                        color = "yellow"
+
 
                     elif objet == GameItem.CARAPACE_VERTE:
-                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite(color= "green")
+                        spawn_x = voiture.x + dir_x * distance
+                        spawn_y = voiture.y + dir_y * distance
+                        color = "green"
 
                     elif objet == GameItem.CARAPACE_ROUGE:
-                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite()
+                        spawn_x = voiture.x + dir_x * distance
+                        spawn_y = voiture.y + dir_y * distance
+                        color = None 
+        
 
-                    elif objet == GameItem.CHAMPIGNON:
-                        voiture.duree_boost = 60.0
+                    nouvel_obstacle = Item(int(spawn_x // TILE_SIZE), int(spawn_y // TILE_SIZE))
+                    nouvel_obstacle.x = spawn_x
+                    nouvel_obstacle.y = spawn_y
+                    nouvel_obstacle.item = objet
+                    nouvel_obstacle.speed = donnees[objet][0]
+                    nouvel_obstacle.angle = voiture.angle
+                    nouvel_obstacle.item = objet # On lui donne son identité
+                    nouvel_obstacle.speed = donnees[objet][0]#On donne aussi la vitesse de déplacement de l'item
+
+                    if color == None:
+                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite()
+                    else:
+                        nouvel_obstacle.sprite = nouvel_obstacle.build_item_sprite(color)
 
                     #On va venir faire directement la hitbox ici 
                     nouvel_obstacle.rect = nouvel_obstacle.sprite.get_rect(center = (nouvel_obstacle.x , nouvel_obstacle.y))
