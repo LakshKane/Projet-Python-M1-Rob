@@ -358,7 +358,7 @@ class GameModel:
                                     self.boites_en_recharge.append(boite)
                                     self.items.remove(boite)
                                 else:
-                                    voiture.duree_blocage = 20 #On va venir se figer pendant 20 frames soit 0.3 secondes 
+                                    voiture.duree_blocage = 21 #On va venir se figer pendant 21 frames soit 0.3 secondes 
                                     self.items.remove(boite)
 
         for objet in self.items[:]:

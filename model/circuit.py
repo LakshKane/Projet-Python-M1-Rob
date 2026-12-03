@@ -61,7 +61,7 @@ list_circuit = '''
         "circuit_1" : 
             {
                 "name" : "circuit asphalte",
-                "nb_tours" : 8,
+                "nb_tours" : 2,
                 "nb_boost_align" : 5,
                 "cord_depart": [
                     [15, 5],
@@ -174,6 +174,7 @@ list_circuit = '''
 '''
 
 LISTE_CIRCUITS = json.loads(list_circuit)
+
 #Super important pour éviter de changer tout notre code. En passant par la méthode d'un string plutôt que la méthode de list que l'on avait
 #déjà implémenter et décrite. On va faire un dictionnaire avec toutes les propriétés de nos tuiles, pour garder l'idée du début et la fusionner avec 
 #l'idée du string(je parle de CHAR_TO_TERRAIN)

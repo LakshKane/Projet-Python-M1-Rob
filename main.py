@@ -8,7 +8,7 @@ def main():
     
     pygame.mixer.init()
     pygame.mixer.music.load("Musique.waw")
-    pygame.mixer.music.set_volume(0.5)
+    pygame.mixer.music.set_volume(0.1)
     pygame.mixer.music.play(-1)
 
     controller = GameController()

@@ -131,6 +131,7 @@ class Car:
         #Blocage si on se prend un item 
         if self.duree_blocage > 0:
             self.speed = 0 
+            self.angle +=18
             self.duree_blocage -= 1
 
         #direction roues
