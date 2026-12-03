@@ -1,6 +1,7 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
-
+import pygame
+import math 
 
 class Circuit:
 
@@ -24,6 +25,8 @@ class Circuit:
 
     def pixel_height(self) -> int:
         return self.rows * TILE_SIZE
+
+    
 
 #On va venir créer un premier circuit soit une grille 2D qui va ensuite être lu dans notre fonction game_controller puis envoyer au draw_circuit
 #Pour faire un circuit on va utiliser les constantes GRID_COLS et GRID_ROWS qui sont respectivement le nombre de colonnes et le nombre de ligne d'un circuit

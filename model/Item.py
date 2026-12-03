@@ -57,9 +57,19 @@ class Item:
 
     def build_box_sprite(self) -> pygame.Surface:
         surf = pygame.Surface(BOX_SIZE, pygame.SRCALPHA)
-        pygame.draw.rect(surf, "yellow", (0, 0, *BOX_SIZE))
+        pygame.draw.rect(surf, (255, 195, 20), (0, 0, *BOX_SIZE))
 
         self.rect = surf.get_rect(center=(self.x, self.y))
+        #Point d'interrogation blanc avec ombre portée
+        
+        font = pygame.font.SysFont("arial", 25, bold=True)
+        cx , cy = BOX_SIZE[0] // 2, BOX_SIZE[0] // 2
+
+        ombre_txt = font.render("?", True, (90, 55, 10))
+        surf.blit(ombre_txt, ombre_txt.get_rect(center=(cx+2 , cy+2 )))
+
+        texte = font.render("?", True, (255, 255, 255))
+        surf.blit(texte, texte.get_rect(center=(cx, cy)))
 
         return surf 
 

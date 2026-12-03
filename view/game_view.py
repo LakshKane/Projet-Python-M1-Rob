@@ -2,15 +2,14 @@ import pygame
 import random as rd
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
-    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,HUD_size,
+    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,HUD_size,COULEUR_TEXTE_SOMBRE,CAR_HEIGHT,CAR_WIDTH,
     GameState, GameItem
 )
 from model.game_model import GameModel
 from model.car import dessiner_voiture
 from model.circuit import LISTE_CIRCUITS
+import math 
 
-
-COULEUR_TEXTE_SOMBRE = (25, 25, 35)
 
 
 class GameView:
@@ -134,6 +133,32 @@ class GameView:
         voile.fill((0, 0, 0, 170))
         self.screen.blit(voile, (0, 0))
 
+
+    def dessiner_drapeau_damier(self,
+        surface: pygame.Surface,
+        x: int = 6,
+        y: int = 4,
+        largeur: int = 20,
+        hauteur: int = 14,
+        phase: float = 0.0 ) -> None:
+            """Dans cette méthode on va venir définir dessiner le drapeau pour dire qu'on a passer la ligne d'arrivée """
+            pygame.draw.line(surface, (210, 210, 210), (x, y), (x, y + hauteur + 10), 2)
+
+            # 2. Toile à damier ondulée colonne par colonne
+            nb_cols, nb_lignes = 4, 3
+            case_w = largeur / nb_cols
+            case_h = hauteur / nb_lignes
+
+            for dx in range(largeur):
+                amplitude = 3.0 * (dx / largeur)
+                decalage_y = math.sin(dx * 0.35 + phase) * amplitude
+                col = int(dx // case_w)
+
+                for ligne in range(nb_lignes):
+                    couleur = (255, 255, 255) if (col + ligne) % 2 == 0 else (25, 25, 25)
+                    y_haut = round(y + ligne * case_h + decalage_y)
+                    y_bas = round(y + (ligne + 1) * case_h + decalage_y)
+                    pygame.draw.line(surface, couleur, (x + 1 + dx, y_haut), (x + 1 + dx, y_bas), 1)
 
     # ------------------------------------------------------------------
     # Les différents écrans
@@ -436,6 +461,14 @@ class GameView:
             surf = item.sprite
             rect = item.rect 
             self.screen.blit(surf, rect) 
+
+        if model.dessine_drapeau > 0:
+            phase = model.dessine_drapeau*0.15
+
+            v = model.voiture_drapeau
+            self.dessiner_drapeau_damier(self.screen, x = v.x-CAR_WIDTH//2, y=v.y-CAR_HEIGHT//2 , phase= phase  )
+
+
 
 
         self._draw_hud(model)

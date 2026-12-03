@@ -1,5 +1,5 @@
 #Ce document est utilisé uniquement pour tester des fonctions avant de les implémenter 
-
+"""
 import json
  #je vais faire le changement de list -> string dans le circuit2
 list_circuit = ''' 
@@ -122,3 +122,75 @@ list_circuit = '''
 LISTE_CIRCUITS = json.loads(list_circuit)
 circuit = LISTE_CIRCUITS["circuit_1"]['cord_depart'][0]
 print(*circuit)
+"""
+
+import math
+import pygame
+
+
+def dessiner_drapeau_damier(
+    surface: pygame.Surface,
+    x: int = 6,
+    y: int = 4,
+    largeur: int = 20,
+    hauteur: int = 14,
+    phase: float = 0.0,
+) -> None:
+    # 1. Mât du drapeau
+    pygame.draw.line(surface, (210, 210, 210), (x, y), (x, y + hauteur + 10), 2)
+
+    # 2. Toile à damier ondulée colonne par colonne
+    nb_cols, nb_lignes = 4, 3
+    case_w = largeur / nb_cols
+    case_h = hauteur / nb_lignes
+
+    for dx in range(largeur):
+        amplitude = 3.0 * (dx / largeur)
+        decalage_y = math.sin(dx * 0.35 + phase) * amplitude
+        col = int(dx // case_w)
+
+        for ligne in range(nb_lignes):
+            couleur = (255, 255, 255) if (col + ligne) % 2 == 0 else (25, 25, 25)
+            y_haut = round(y + ligne * case_h + decalage_y)
+            y_bas = round(y + (ligne + 1) * case_h + decalage_y)
+            pygame.draw.line(surface, couleur, (x + 1 + dx, y_haut), (x + 1 + dx, y_bas), 1)
+
+
+def main() -> None:
+    pygame.init()
+    ecran = pygame.display.set_mode((500, 350))
+    pygame.display.set_caption("Test Drapeau Pygame")
+    clock = pygame.time.Clock()
+
+    en_cours = True
+    while en_cours:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or (
+                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+            ):
+                en_cours = False
+
+        ecran.fill((60, 65, 75))  # Fond gris type asphalte
+
+        # Mets phase = 0.0 si tu veux tester le rendu fixe sans animation
+        phase = pygame.time.get_ticks() * 0.008
+
+        # 1. Aperçu à taille réelle dans une tuile 32x32 px
+        tuile = pygame.Surface((32, 32), pygame.SRCALPHA)
+        dessiner_drapeau_damier(tuile, phase=phase)
+        ecran.blit(tuile, (90, 150))
+        pygame.draw.rect(ecran, (130, 130, 140), (90, 150, 32, 32), 1)
+
+        # 2. Même tuile zoomée x5 pour vérifier les détails
+        tuile_zoom = pygame.transform.scale(tuile, (32 * 5, 32 * 5))
+        ecran.blit(tuile_zoom, (230, 85))
+        pygame.draw.rect(ecran, (130, 130, 140), (230, 85, 32 * 5, 32 * 5), 1)
+
+        pygame.display.flip()
+        clock.tick(60)
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()

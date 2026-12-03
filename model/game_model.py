@@ -32,6 +32,10 @@ class GameModel:
         self.choix_voitures: list[int] = [0, 0]  #indice de la voiture choisie par chaque joueur
         self.joueur_qui_choisit: int = 0         #0 = joueur 1, 1 = joueur 2
 
+        #ça c'est juste pour l'animation du drapeau 
+        self.dessine_drapeau: int = 0 
+        self.voiture_drapeau: Car |None = None
+
         self.boites_en_recharge: list[Item] = []
         self.items: list[Item] = []
 
@@ -165,6 +169,9 @@ class GameModel:
 
         if len(voiture.checkpoint_valide) >= nb_checkpoints_requis:
             voiture.nb_turn -= 1
+            self.dessine_drapeau = 120
+            self.voiture_drapeau = voiture
+
             voiture.checkpoint_valide.clear()
 
             if voiture.nb_turn <= 0:
@@ -369,6 +376,8 @@ class GameModel:
                 self.boites_en_recharge.remove(boite)
                 self.items.append(boite)
 
+        if self.dessine_drapeau > 0:
+            self.dessine_drapeau-=1
 
 
 

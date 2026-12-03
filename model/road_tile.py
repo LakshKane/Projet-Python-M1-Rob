@@ -101,6 +101,83 @@ class RoadTile:
         rotated = pygame.transform.rotate(arrow_surf, angle)
         surface.blit(rotated, (0, 0))
 
+
+
+    def dessine_glace(self, surface: pygame.Surface )-> None:
+        """On va essayer de faire dessiner un peu de craquelure sur la glace de manière aléatoire pour avoir un rendu plus chaotique"""
+        #On va d'abord définir les fissures
+        reflet = (225, 247, 255)
+        ombre_fissure = (120, 180, 215)
+        blanc_fissure = (245, 252, 255)
+
+
+        dimensions = []
+        for _ in range(8):
+            craquelure = random.randint(0, TILE_SIZE)
+
+            dimensions.append(craquelure)
+        points_ombre = [
+                    (dimensions[0], dimensions[1]),
+                    (dimensions[2], dimensions[3]),
+                    (dimensions[4], dimensions[5]),
+                    (dimensions[6], dimensions[7]),
+                ]
+        
+        # Même tracé décalé de 1 px vers le haut pour le relief blanc
+        points_blanc = [(x, y - 1) for (x, y) in points_ombre]
+
+        pygame.draw.line(surface, reflet, (4, 10), (12, 2), 2)
+        pygame.draw.line(surface, reflet, (8, 12), (14, 6), 1)
+        pygame.draw.lines(surface, ombre_fissure, False, points_ombre, 1)
+        pygame.draw.lines(surface, blanc_fissure, False, points_blanc, 1)
+
+
+
+    def dessine_herbe(self, surface : pygame.Surface)-> None :
+        rd = random.Random()
+
+        #On va faire des taches un peu pour la texture
+        for _ in range(3):
+            couleur_tache = rd.choice([(118, 188, 76), (94, 160, 58)])
+            center = pygame.Vector2(
+                rd.randint(0, TILE_SIZE),
+                rd.randint(0, TILE_SIZE),
+            )
+            rayon = rd.randint(1, 2)
+
+            pygame.draw.circle(surface, couleur_tache, center, rayon)
+
+        #On va faire aussi une petite touffe un peu migonne 
+        vert_touffe = (65, 125, 40)
+        for _ in range(2):
+            bx = rd.randint(4, TILE_SIZE - 6)
+            by = rd.randint(6, TILE_SIZE - 4)
+            pygame.draw.lines(surface, vert_touffe, False, [(bx - 2, by - 3), (bx, by), (bx + 2, by - 3)], 1)
+
+
+
+    def dessine_terre(self , surface: pygame.Surface)-> None:
+        """On va venir des petites textures sur les cases de terre"""
+        for _ in range(10):
+            couleur_tache = random.choice([(152, 114, 80), (118, 82, 54)])
+            center = pygame.Vector2(
+                random.randint(0, TILE_SIZE),
+                random.randint(0,TILE_SIZE)
+            )
+            pygame.draw.circle(surface, couleur_tache, center, 1)
+        
+        #Des petits cailloux pour le style
+        for _ in range(2):
+            couleur_caillou = random.choice([(178, 138, 96), (144, 106, 68)])
+            center = pygame.Vector2(
+                random.randint(0, TILE_SIZE),
+                random.randint(0,TILE_SIZE)
+            )
+            pygame.draw.circle(surface, couleur_caillou, center, 1)
+
+
+
+
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
@@ -109,7 +186,8 @@ class RoadTile:
 
         #Herbe
         if self.terrain_type == 0:
-            surface.fill((34, 139, 34)) #Du vert
+            surface.fill((126, 176, 68))
+            self.dessine_herbe(surface)
 
         #barrière
         if self.terrain_type == 1:
@@ -119,22 +197,19 @@ class RoadTile:
         #asphalte
         if self.terrain_type == 2:
             surface.fill((80, 80, 90))
-            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 1)
+            pygame.draw.rect(surface, (70, 70, 80), surface.get_rect(), 1)
 
         #terre
         if self.terrain_type == 3:
-            surface.fill((150, 70, 20)) #Marron
-            for _ in range(50):
-                center = pygame.Vector2(
-                    random.randint(0, tile_size),
-                    random.randint(0,tile_size)
-                )
-                pygame.draw.circle(surface, (120,50,20), center, 2)
+            surface.fill((136, 98, 66)) #Marron
+            self.dessine_terre(surface)
+            
 
 
         #glace
         if self.terrain_type == 4:
             surface.fill((170, 210, 230))#Bleu clair
+            self.dessine_glace(surface)
 
         #Départ
         if self.terrain_type in {5,6}:
